@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: bandage-catalog-api
+    runtime: docker
+    rootDir: backend
+    region: frankfurt
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: BANDAGE_DB_CONNECTION
+        fromDatabase:
+          name: bandage-catalog-db
+          property: connectionString
+
+databases:
+  - name: bandage-catalog-db
+    databaseName: bandage
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: []

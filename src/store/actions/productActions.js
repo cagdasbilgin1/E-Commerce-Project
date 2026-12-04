@@ -1,3 +1,5 @@
+import { catalogApi } from '../../api/catalogApi';
+
 export const SET_CATEGORIES = 'SET_CATEGORIES';
 export const SET_PRODUCT_LIST = 'SET_PRODUCT_LIST';
 export const SET_TOTAL = 'SET_TOTAL';
@@ -14,14 +16,12 @@ export const setLimit = (limit) => ({ type: SET_LIMIT, payload: limit });
 export const setOffset = (offset) => ({ type: SET_OFFSET, payload: offset });
 export const setFilter = (filter) => ({ type: SET_FILTER, payload: filter });
 
-import { axiosInstance } from '../../api/axiosInstance';
-
 export const fetchCategories = () => async (dispatch, getState) => {
   const { categories } = getState().product;
   if (categories && categories.length > 0) return; // Already fetched
 
   try {
-    const response = await axiosInstance.get('/categories');
+    const response = await catalogApi.get('/categories');
     dispatch(setCategories(response.data));
   } catch (error) {
     console.error('Failed to fetch categories:', error);
@@ -32,7 +32,7 @@ export const fetchProducts = (params = {}, signal) => async (dispatch) => {
   dispatch(setFetchState('FETCHING'));
   
   try {
-    const response = await axiosInstance.get('/products', { params, signal });
+    const response = await catalogApi.get('/products', { params, signal });
     if (signal?.aborted) return;
     
     // As per requirement: "set total to Product Reducer" and "set products to Product Reducer"
@@ -57,7 +57,7 @@ export const fetchProduct = (productId, signal) => async dispatch => {
 
   setDetail('FETCHING');
   try {
-    const { data } = await axiosInstance.get(`/products/${encodeURIComponent(productId)}`, { signal });
+    const { data } = await catalogApi.get(`/products/${encodeURIComponent(productId)}`, { signal });
     if (signal?.aborted) return;
     if (String(data?.id) === productId) {
       setDetail('FETCHED', data);

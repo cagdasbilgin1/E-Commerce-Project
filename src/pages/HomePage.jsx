@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { axiosInstance } from '../api/axiosInstance';
+import { catalogApi } from '../api/catalogApi';
 import { ChevronRight, Download } from 'lucide-react';
 import HeroSlider from '../components/HeroSlider';
 import ProductCard from '../components/ProductCard';
@@ -38,7 +38,7 @@ const HomePage = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    axiosInstance.get('/products', { params: { limit: 10 }, signal: controller.signal })
+    catalogApi.get('/products', { params: { limit: 10 }, signal: controller.signal })
       .then(({ data }) => setFeatured(data.products))
       .catch(error => {
         if (!controller.signal.aborted) console.error('Failed to load featured products:', error);

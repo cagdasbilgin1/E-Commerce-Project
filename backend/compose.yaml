@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17.11
+    environment:
+      POSTGRES_DB: bandage
+      POSTGRES_USER: bandage
+      POSTGRES_PASSWORD: ${BANDAGE_DB_PASSWORD:-bandage-dev}
+    ports:
+      - "127.0.0.1:${BANDAGE_DB_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bandage", "-d", "bandage"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

@@ -13,6 +13,34 @@ npm run dev
 
 Üretim derlemesi için `npm run build`, kod kontrolü için `npm run lint` kullanılır. `npm run preview` üretim derlemesini yerelde sunar. Vercel yapılandırması, doğrudan açılan mağaza ve sipariş adreslerini React Router’a yönlendirir.
 
+## Spring Boot backend
+
+Backend ayrı bir Maven modülüdür. Yerel kurulum için JDK 17+, Docker Compose ve katalog aktarımı için Node.js 18+ gerekir.
+
+```sh
+cd backend
+docker compose up -d --wait
+./mvnw spring-boot:run
+```
+
+Windows’ta `mvnw.cmd spring-boot:run` kullanın. Flyway, uygulama ilk açıldığında PostgreSQL tablolarını oluşturur. Yerel PostgreSQL portu `55432`, HTTP portu `8080`. Veritabanı portunu veya parolasını özelleştirmek için Compose ve Spring Boot süreçlerinde aynı `BANDAGE_DB_PORT` ve `BANDAGE_DB_PASSWORD` değerlerini kullanın.
+
+Uygulama açıldıktan sonra ikinci terminalde `backend` dizininden katalog aktarımını ve HTTP testlerini çalıştırın.
+
+```sh
+node scripts/import-catalog.mjs
+node --test scripts/catalog.test.mjs
+```
+
+Aktarım, Workintech’in açık kataloğundaki kayıtları kimliklerine göre ekler veya günceller. Uygulama katalog isteklerini PostgreSQL’den yanıtlar.
+
+React, ürün ve kategoriler için `/api/catalog` yolunu kullanır. Vite, yerel geliştirmede ve önizlemede bu istekleri Spring Boot’a yönlendirir. Spring Boot başka bir adreste çalışıyorsa `CATALOG_PROXY_TARGET` ortam değişkenini ayarlayın. Üretimde sunucunun `/api/catalog/categories` ve `/api/catalog/products…` yollarını, `/api/catalog` önekini kaldırarak Spring Boot’a iletmesi gerekir. Giriş, adres, kart ve sipariş işlemleri Workintech API’sine gider.
+
+- `GET /categories` kategori dizisini döndürür.
+- `GET /products?category=3&filter=ceket&sort=price:desc&limit=25&offset=0` filtrelenmiş ürünleri ve sayfalama öncesi `total` değerini döndürür.
+- `GET /products/322` bir ürünün ayrıntılarını döndürür. Kayıt bulunamadığında HTTP 404 döner.
+- `GET /actuator/health` uygulamanın ve veritabanı bağlantısının durumunu kontrol eder.
+
 ## Proje kaynakları
 
 - [23 görevin açıklamaları ve Kanban panosu](https://github.com/users/cagdasbilgin1/projects/2)
