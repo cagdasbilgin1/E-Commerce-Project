@@ -34,7 +34,13 @@ node --test scripts/catalog.test.mjs
 
 Aktarım, Workintech’in açık kataloğundaki kayıtları kimliklerine göre ekler veya günceller. Uygulama katalog isteklerini PostgreSQL’den yanıtlar.
 
-React, ürün ve kategoriler için `/api/catalog` yolunu kullanır. Vite, yerel geliştirmede ve önizlemede bu istekleri Spring Boot’a yönlendirir. Spring Boot başka bir adreste çalışıyorsa `CATALOG_PROXY_TARGET` ortam değişkenini ayarlayın. Üretimde sunucunun `/api/catalog/categories` ve `/api/catalog/products…` yollarını, `/api/catalog` önekini kaldırarak Spring Boot’a iletmesi gerekir. Giriş, adres, kart ve sipariş işlemleri Workintech API’sine gider.
+React, ürün ve kategoriler için `/api/catalog` yolunu kullanır. Vite, yerel geliştirmede ve önizlemede bu istekleri Spring Boot’a yönlendirir. Spring Boot başka bir adreste çalışıyorsa `CATALOG_PROXY_TARGET` ortam değişkenini ayarlayın. Giriş, adres, kart ve sipariş işlemleri Workintech API’sine gider.
+
+### Canlı dağıtım
+
+Vercel’de `vercel.json` yalnızca katalog yollarını [Render’daki Spring Boot API’sine](https://bandage-catalog-api.onrender.com/actuator/health) iletir. Render Blueprint, PostgreSQL bağlantısını özel ağ üzerinden verir. İlk dağıtımda Flyway, Workintech’in açık kataloğunu PostgreSQL’e aktarır. Sonraki istekler PostgreSQL’den yanıtlanır.
+
+Render’ın ücretsiz web servisi boşta kaldığında uyur. Ücretsiz PostgreSQL örneği oluşturulduktan 30 gün sonra sona erer. [Render plan koşulları](https://render.com/docs/free)
 
 - `GET /categories` kategori dizisini döndürür.
 - `GET /products?category=3&filter=ceket&sort=price:desc&limit=25&offset=0` filtrelenmiş ürünleri ve sayfalama öncesi `total` değerini döndürür.
