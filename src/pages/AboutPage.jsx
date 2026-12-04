@@ -1,72 +1,24 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
+import street from '../assets/images/blog-street.jpg';
 
-const AboutPage = () => {
+export default function AboutPage() {
   return (
-    <div className="w-full flex flex-col bg-white">
-      {/* Hero Section Placeholder */}
-      <section className="w-full max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between px-6 md:px-12 py-12 md:py-24 gap-12">
-        <div className="flex flex-col items-center md:items-start text-center md:text-left md:w-1/2">
-          <h3 className="text-base font-bold text-[#252B42] mb-6 hidden md:block">ABOUT COMPANY</h3>
-          <h1 className="text-4xl md:text-6xl font-bold text-[#252B42] mb-6">ABOUT US</h1>
-          <p className="text-[#737373] text-lg max-w-sm mb-8">
-            We know how large objects will act, but things on a small scale
-          </p>
-          <button className="bg-[#23A6F0] text-white px-8 py-4 font-bold rounded hover:bg-blue-500 transition">
-            Get Quote Now
-          </button>
+    <div className="mx-auto w-full max-w-6xl px-6 py-10 text-[#252B42] md:py-16">
+      <section className="grid overflow-hidden rounded-xl bg-[#f6f1eb] md:grid-cols-2">
+        <div className="self-center p-7 md:p-12">
+          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">About Bandage</h1>
+          <p className="my-6 max-w-md leading-relaxed">Bandage is an e-commerce graduation project. Browse the clothing collections and try the full shopping experience, from choosing a product to reviewing an order.</p>
+          <Link to="/shop" className="inline-block rounded bg-[#252B42] px-5 py-3 font-bold text-white">Explore the shop</Link>
         </div>
-        <div className="w-full md:w-1/2 flex items-center justify-center relative">
-           <div className="w-full max-w-md aspect-square bg-[#FAFAFA] rounded-full overflow-hidden border border-[#E8E8E8] flex items-center justify-center">
-              <span className="text-gray-400 font-bold">About Hero Image Placeholder</span>
-           </div>
+        <img src={street} alt="A street lined with colorful storefronts" className="h-64 w-full object-cover md:h-full" />
+      </section>
+      <section className="mt-12 grid gap-4 md:grid-cols-2">
+        <h2 className="text-2xl font-bold">Inside the project</h2>
+        <div className="max-w-lg leading-relaxed text-gray-700">
+          <p>The store uses the Workintech catalog and a demonstration checkout. Orders are saved to your account. Use test card details when trying checkout.</p>
+          <Link to="/team" className="mt-4 inline-block font-bold text-[#176951] underline">Meet the team</Link>
         </div>
-      </section>
-
-      {/* Content Section Placeholder */}
-      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 py-12 md:py-24 flex flex-col items-center">
-        <div className="w-full flex flex-col md:flex-row items-start justify-between gap-12 max-w-4xl">
-           <div className="flex flex-col md:w-1/2">
-              <p className="text-sm font-bold text-[#E74040] mb-4">Problems trying</p>
-              <h2 className="text-2xl font-bold text-[#252B42]">
-                Met minim Mollie non desert Alamo est sit cliquey dolor do met sent.
-              </h2>
-           </div>
-           <div className="flex flex-col md:w-1/2">
-              <p className="text-sm text-[#737373]">
-                Problems trying to resolve the conflict between the two major realms of Classical physics: Newtonian mechanics.
-              </p>
-           </div>
-        </div>
-      </section>
-
-      {/* Stats Section Placeholder */}
-      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 py-12 md:py-24 flex flex-col md:flex-row items-center justify-between gap-12">
-          <div className="flex flex-col items-center">
-            <h2 className="text-5xl font-bold text-[#252B42] mb-2">15K</h2>
-            <p className="text-base font-bold text-[#737373]">Happy Customers</p>
-          </div>
-          <div className="flex flex-col items-center">
-            <h2 className="text-5xl font-bold text-[#252B42] mb-2">150K</h2>
-            <p className="text-base font-bold text-[#737373]">Monthly Visitors</p>
-          </div>
-          <div className="flex flex-col items-center">
-            <h2 className="text-5xl font-bold text-[#252B42] mb-2">15</h2>
-            <p className="text-base font-bold text-[#737373]">Countries Worldwide</p>
-          </div>
-          <div className="flex flex-col items-center">
-            <h2 className="text-5xl font-bold text-[#252B42] mb-2">100+</h2>
-            <p className="text-base font-bold text-[#737373]">Top Partners</p>
-          </div>
-      </section>
-
-      {/* Message Placeholder */}
-      <section className="w-full py-12 px-6 flex justify-center">
-        <p className="text-sm text-[#737373] text-center">
-           Please provide the reference images for the About Us Page to finalize the 1:1 design.
-        </p>
       </section>
     </div>
   );
-};
-
-export default AboutPage;
+}

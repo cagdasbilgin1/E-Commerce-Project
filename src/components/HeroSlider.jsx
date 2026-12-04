@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import ReactSlider from 'react-slick';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import "slick-carousel/slick/slick.css"; 
@@ -77,9 +78,9 @@ const HeroSlider = () => {
               <p className="text-lg md:text-xl font-medium max-w-lg mb-8">
                 We know how large objects will act, but things on a small scale just do not act that way.
               </p>
-              <button className="bg-[#23A6F0] text-white px-10 py-4 font-bold rounded hover:bg-blue-400 transition text-lg">
-                Start Now
-              </button>
+              <Link to="/shop" className="bg-[#23A6F0] text-white px-10 py-4 font-bold rounded hover:bg-blue-400 transition text-lg">
+                Shop now
+              </Link>
             </div>
             <div className="absolute inset-0 z-0">
               <img src={heroImg} alt="Groceries" className="w-full h-full object-cover" />
@@ -93,9 +94,9 @@ const HeroSlider = () => {
               <p className="text-lg md:text-xl font-medium max-w-lg mb-8">
                 Healthy and fresh food delivered to your door.
               </p>
-              <button className="bg-[#23A6F0] text-white px-10 py-4 font-bold rounded hover:bg-blue-400 transition text-lg">
-                Start Now
-              </button>
+              <Link to="/shop" className="bg-[#23A6F0] text-white px-10 py-4 font-bold rounded hover:bg-blue-400 transition text-lg">
+                Shop now
+              </Link>
             </div>
             <div className="absolute inset-0 z-0">
               <img src={heroImg} alt="Fresh Food" className="w-full h-full object-cover" />

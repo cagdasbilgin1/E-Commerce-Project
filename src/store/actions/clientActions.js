@@ -11,6 +11,7 @@ export const setLanguage = (language) => ({ type: SET_LANGUAGE, payload: languag
 // Thunk action creator
 import { axiosInstance } from '../../api/axiosInstance';
 
+import { setAddress, setPayment } from './shoppingCartActions';
 import md5 from 'md5';
 import { toast } from 'react-toastify';
 
@@ -39,26 +40,25 @@ export const loginUser = (credentials, rememberMe, history) => async (dispatch) 
     const gravatarUrl = `https://www.gravatar.com/avatar/${emailHash}?d=mp`;
     userData.gravatar = gravatarUrl;
     
-    // Save to Redux
-    dispatch(setUser(userData));
-    
-    // Save token if requested
+
     if (rememberMe) {
       localStorage.setItem('token', token);
+      sessionStorage.removeItem('token');
+    } else {
+      sessionStorage.setItem('token', token);
+      localStorage.removeItem('token');
     }
-    
+
     // Setup token for subsequent requests
     axiosInstance.defaults.headers.common['Authorization'] = token;
     
+    dispatch(setUser(userData));
     toast.success('Logged in successfully!');
     
-    // Redirect
-    if (history.length > 2) {
-      history.goBack();
-    } else {
-      history.push('/');
-    }
-    
+    const from = history.location.state?.from;
+    const returnToApp = from?.pathname?.startsWith('/') && !from.pathname.startsWith('//') && from.pathname !== '/login';
+    history.replace(returnToApp ? from : '/');
+
     return response.data;
   } catch (error) {
     toast.error(error.response?.data?.message || 'Login failed!');
@@ -66,8 +66,9 @@ export const loginUser = (credentials, rememberMe, history) => async (dispatch) 
   }
 };
 
-export const verifyToken = () => async (dispatch) => {
-  const token = localStorage.getItem('token');
+export const verifyToken = (signal) => async (dispatch) => {
+  const storage = sessionStorage.getItem('token') ? sessionStorage : localStorage;
+  const token = storage.getItem('token');
   
   if (!token) return; // No token, do nothing
 
@@ -75,12 +76,13 @@ export const verifyToken = () => async (dispatch) => {
   axiosInstance.defaults.headers.common['Authorization'] = token;
 
   try {
-    const response = await axiosInstance.get('/verify');
+    const response = await axiosInstance.get('/verify', { signal });
+    if (signal?.aborted) return;
     const { token: newToken, ...userData } = response.data;
 
     // Renew token in localStorage & axios header
-    localStorage.setItem('token', newToken);
-    axiosInstance.defaults.headers.common['Authorization'] = newToken;
+    storage.setItem('token', newToken || token);
+    axiosInstance.defaults.headers.common['Authorization'] = newToken || token;
 
     // Hash email for gravatar
     const emailHash = md5(userData.email.trim().toLowerCase());
@@ -88,10 +90,20 @@ export const verifyToken = () => async (dispatch) => {
 
     // Put User object to reducer
     dispatch(setUser(userData));
-  } catch (error) {
+  } catch {
+    if (signal?.aborted) return;
     // If token is not authorized, delete token from localStorage and axios header
-    localStorage.removeItem('token');
+    storage.removeItem('token');
     delete axiosInstance.defaults.headers.common['Authorization'];
     console.error('Token verification failed, user logged out.');
   }
+};
+
+export const expireSession = () => dispatch => {
+  localStorage.removeItem('token');
+  sessionStorage.removeItem('token');
+  delete axiosInstance.defaults.headers.common.Authorization;
+  dispatch(setAddress({}));
+  dispatch(setPayment({}));
+  dispatch(setUser({}));
 };

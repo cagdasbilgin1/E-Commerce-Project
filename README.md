@@ -1,16 +1,20 @@
-# React + Vite
+# Bandage E-Commerce
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Workintech bitirme projesinin React ve Vite ile geliştirilen mağaza arayüzü. Ürün katalogları, üyelik, sepet, iki adımlı sipariş ve sipariş geçmişi hazır eğitim API’siyle çalışır. Ödeme akışı test kartları içindir.
 
-Currently, two official plugins are available:
+## Yerel geliştirme
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm ci
+npm run dev
+```
 
-## React Compiler
+Üretim derlemesi için `npm run build`, kod kontrolü için `npm run lint` kullanılır. `npm run preview` üretim derlemesini yerelde sunar. Vercel yapılandırması, doğrudan açılan mağaza ve sipariş adreslerini React Router’a yönlendirir.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Proje kaynakları
 
-## Expanding the Oxlint configuration
+- [23 görevin açıklamaları ve Kanban panosu](https://github.com/users/cagdasbilgin1/projects/2)
+- [Panoda belirtilen Figma tasarımı](https://www.figma.com/file/tXhNJv706AWM0lXlyxLH9l/)
+- [Postman koleksiyonu](./postman_collection.json)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Girişten sonra “Remember Me” seçiliyse token `localStorage` içinde saklanır. Sipariş testlerinde `orderToken` değişkenine eğitim hesabının token’ı yazılır. `Create order` isteği eğitim hesabına sipariş kaydeder.

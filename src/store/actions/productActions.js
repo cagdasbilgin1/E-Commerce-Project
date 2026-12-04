@@ -20,22 +20,20 @@ export const fetchCategories = () => async (dispatch, getState) => {
   const { categories } = getState().product;
   if (categories && categories.length > 0) return; // Already fetched
 
-  dispatch(setFetchState('FETCHING'));
   try {
     const response = await axiosInstance.get('/categories');
     dispatch(setCategories(response.data));
-    dispatch(setFetchState('FETCHED'));
   } catch (error) {
     console.error('Failed to fetch categories:', error);
-    dispatch(setFetchState('FAILED'));
   }
 };
 
-export const fetchProducts = (params = {}) => async (dispatch) => {
+export const fetchProducts = (params = {}, signal) => async (dispatch) => {
   dispatch(setFetchState('FETCHING'));
   
   try {
-    const response = await axiosInstance.get('/products', { params });
+    const response = await axiosInstance.get('/products', { params, signal });
+    if (signal?.aborted) return;
     
     // As per requirement: "set total to Product Reducer" and "set products to Product Reducer"
     dispatch(setTotal(response.data.total));
@@ -43,7 +41,30 @@ export const fetchProducts = (params = {}) => async (dispatch) => {
     
     dispatch(setFetchState('FETCHED'));
   } catch (error) {
+    if (signal?.aborted) return;
     console.error('Failed to fetch products:', error);
     dispatch(setFetchState('FAILED'));
+  }
+};
+
+export const SET_PRODUCT_DETAIL = 'SET_PRODUCT_DETAIL';
+
+export const fetchProduct = (productId, signal) => async dispatch => {
+  const setDetail = (status, product = null) => dispatch({
+    type: SET_PRODUCT_DETAIL,
+    payload: { productId, status, product },
+  });
+
+  setDetail('FETCHING');
+  try {
+    const { data } = await axiosInstance.get(`/products/${encodeURIComponent(productId)}`, { signal });
+    if (signal?.aborted) return;
+    if (String(data?.id) === productId) {
+      setDetail('FETCHED', data);
+    } else {
+      setDetail('FAILED');
+    }
+  } catch {
+    if (!signal?.aborted) setDetail('FAILED');
   }
 };

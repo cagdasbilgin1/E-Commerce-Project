@@ -1,4 +1,5 @@
 import { 
+  SET_PRODUCT_DETAIL,
   SET_CATEGORIES, 
   SET_PRODUCT_LIST, 
   SET_TOTAL, 
@@ -10,6 +11,7 @@ import {
 
 const initialState = {
   categories: [],
+  detail: { productId: null, status: 'NOT_FETCHED', product: null },
   productList: [],
   total: 0,
   limit: 25,
@@ -20,6 +22,8 @@ const initialState = {
 
 const productReducer = (state = initialState, action) => {
   switch (action.type) {
+    case SET_PRODUCT_DETAIL:
+      return { ...state, detail: action.payload };
     case SET_CATEGORIES:
       return { ...state, categories: action.payload };
     case SET_PRODUCT_LIST:

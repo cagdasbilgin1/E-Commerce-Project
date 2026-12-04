@@ -11,6 +11,6 @@ const rootReducer = combineReducers({
   shoppingCart: shoppingCartReducer,
 });
 
-const store = createStore(rootReducer, applyMiddleware(thunk, logger));
+const store = createStore(rootReducer, applyMiddleware(...(import.meta.env.DEV ? [thunk, logger] : [thunk])));
 
 export default store;

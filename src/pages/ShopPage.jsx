@@ -22,7 +22,9 @@ const ShopPage = () => {
     if (appliedFilter) params.filter = appliedFilter;
     if (appliedSort) params.sort = appliedSort;
     
-    dispatch(fetchProducts(params));
+    const controller = new AbortController();
+    dispatch(fetchProducts(params, controller.signal));
+    return () => controller.abort();
   }, [categoryId, appliedFilter, appliedSort, limit, offset, dispatch]);
 
   const handleFilterClick = () => {
@@ -130,15 +132,7 @@ const ShopPage = () => {
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full">
               {productList.map(product => (
-                <ProductCard 
-                  key={product.id}
-                  id={product.id}
-                  image={product.images?.[0]?.url || 'https://via.placeholder.com/200'}
-                  title={product.name}
-                  department={product.description?.substring(0, 30) + '...'}
-                  oldPrice={`$${(product.price * 1.2).toFixed(2)}`}
-                  newPrice={`$${product.price.toFixed(2)}`}
-                />
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
 

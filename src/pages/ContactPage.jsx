@@ -1,45 +1,31 @@
-import React from 'react';
+import { ArrowUpRight, Package, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import umbrellas from '../assets/images/blog-umbrellas.jpg';
 
-const ContactPage = () => {
+export default function ContactPage() {
   return (
-    <div className="w-full flex flex-col bg-[#FAFAFA]">
-      {/* Breadcrumb Section */}
-      <section className="w-full py-10 px-6 md:px-12 max-w-[1440px] mx-auto flex flex-col md:flex-row justify-between items-center">
-        <h2 className="text-2xl font-bold text-[#252B42] mb-4 md:mb-0">Contact Us</h2>
-        <div className="flex items-center gap-4 text-sm font-bold">
-          <span className="text-[#252B42]">Home</span>
-          <span className="text-[#BDBDBD]">&gt;</span>
-          <span className="text-[#BDBDBD]">Contact</span>
+    <div className="mx-auto w-full max-w-6xl px-6 py-10 text-[#252B42] md:py-16">
+      <section className="grid overflow-hidden rounded-xl bg-[#edf5f2] md:grid-cols-[3fr_2fr]">
+        <div className="self-center p-7 md:p-14">
+          <h1 className="text-4xl font-bold md:text-6xl">Contact us</h1>
+          <p className="my-6 max-w-md leading-relaxed">Have a question about the Bandage storefront or found something that needs fixing? Get in touch with the project team on GitHub.</p>
+          <a href="https://github.com/cagdasbilgin1/E-Commerce-Project/issues/new" className="inline-flex items-center gap-2 rounded bg-[#176951] px-5 py-3 font-bold text-white">
+            Open a project issue <ArrowUpRight size={18} />
+          </a>
+          <p className="mt-3 text-sm text-gray-600">Issues are public. Keep order and payment details private.</p>
         </div>
+        <img src={umbrellas} alt="Colorful umbrellas above a pedestrian street" className="h-52 w-full object-cover md:h-full md:max-h-96" />
       </section>
-
-      {/* Main Content Area Placeholder */}
-      <section className="w-full py-12 px-6 md:px-12 max-w-[1440px] mx-auto flex flex-col items-center justify-center min-h-[50vh]">
-        <h3 className="text-3xl font-bold text-[#252B42] mb-4 text-center">Get in touch today!</h3>
-        <p className="text-base text-[#737373] text-center max-w-lg mb-8">
-          Please provide the reference images for the Contact Page design so we can implement the exact layout (forms, maps, address info, etc.).
-        </p>
-        
-        <div className="w-full max-w-2xl bg-white border border-[#E8E8E8] shadow-sm rounded-md p-8 flex flex-col gap-6">
-           <div className="flex flex-col gap-2">
-             <label className="text-sm font-bold text-[#252B42]">Name</label>
-             <input type="text" className="w-full bg-[#F9F9F9] border border-[#E8E8E8] p-4 rounded outline-none" placeholder="Your Name" />
-           </div>
-           <div className="flex flex-col gap-2">
-             <label className="text-sm font-bold text-[#252B42]">Email</label>
-             <input type="email" className="w-full bg-[#F9F9F9] border border-[#E8E8E8] p-4 rounded outline-none" placeholder="Your Email" />
-           </div>
-           <div className="flex flex-col gap-2">
-             <label className="text-sm font-bold text-[#252B42]">Message</label>
-             <textarea className="w-full bg-[#F9F9F9] border border-[#E8E8E8] p-4 rounded outline-none min-h-[150px]" placeholder="Your Message"></textarea>
-           </div>
-           <button className="bg-[#23A6F0] text-white px-6 py-4 font-bold rounded hover:bg-blue-500 transition mt-4 w-full md:w-auto self-start">
-             Send Message
-           </button>
-        </div>
-      </section>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Link to="/orders" className="rounded-lg border border-gray-200 p-6 hover:border-[#23856D]">
+          <Package aria-hidden="true" className="mb-3 text-[#23856D]" /><h2 className="text-xl font-bold">Previous orders</h2>
+          <p className="mt-1 text-gray-600">View your order total and the items you purchased.</p>
+        </Link>
+        <Link to="/team" className="rounded-lg border border-gray-200 p-6 hover:border-[#23856D]">
+          <Users aria-hidden="true" className="mb-3 text-[#23856D]" /><h2 className="text-xl font-bold">Meet the team</h2>
+          <p className="mt-1 text-gray-600">Find out who works on Bandage.</p>
+        </Link>
+      </div>
     </div>
   );
-};
-
-export default ContactPage;
+}

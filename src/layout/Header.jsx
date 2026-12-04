@@ -1,102 +1,80 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { Search, ShoppingCart, Menu, Heart, User, ChevronDown } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Menu, User, ChevronDown } from 'lucide-react';
+import { expireSession } from '../store/actions/clientActions';
+import CartDropdown from '../components/CartDropdown';
+
+function AccountDropdown({ user }) {
+  const dispatch = useDispatch();
+  return (
+    <details className="relative text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 font-bold text-[#252B42] [&::-webkit-details-marker]:hidden">
+        {user.gravatar && <img src={user.gravatar} alt="" className="hidden size-8 rounded-full lg:block" />}
+        <span className="max-w-20 truncate lg:max-w-32">{user.name || user.email}</span>
+        <ChevronDown aria-hidden="true" className="size-4" />
+      </summary>
+      <div className="absolute right-0 z-50 mt-2 grid w-40 rounded border border-gray-200 bg-white text-[#252B42] shadow-lg">
+        <Link to="/orders" onClick={event => { event.currentTarget.closest('details').open = false; }} className="p-3 hover:bg-gray-50">Previous orders</Link>
+        <button type="button" className="p-3 text-left hover:bg-gray-50" onClick={() => dispatch(expireSession())}>Log out</button>
+      </div>
+    </details>
+  );
+}
 
 const Header = () => {
+  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const user = useSelector(state => state.client.user);
   const categories = useSelector(state => state.product.categories);
+  const user = useSelector(state => state.client.user);
+
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  function closeMenus() {
+    setIsMenuOpen(false);
+    setCategoriesOpen(false);
+  }
 
   return (
-    <header className="w-full flex flex-col bg-white">
-      <div className="flex justify-between items-center px-6 py-6 md:px-12 max-w-[1440px] w-full mx-auto">
-        <div className="flex items-center justify-between w-full md:w-auto">
-          <Link to="/" className="text-2xl font-bold text-[#252B42] tracking-wide">
-            Bandage
-          </Link>
-          <div className="flex items-center gap-4 md:hidden">
-            <Search className="w-6 h-6 text-[#252B42]" />
-            <ShoppingCart className="w-6 h-6 text-[#252B42]" />
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              <Menu className="w-6 h-6 text-[#252B42]" />
-            </button>
-          </div>
-        </div>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex flex-row items-center gap-6 text-sm font-semibold text-[#737373]">
-          <Link to="/" className="hover:text-[#23A6F0] text-[#252B42]">Home</Link>
-          
-          <div className="relative group">
-            <Link to="/shop" className="hover:text-[#23A6F0] flex items-center gap-1">
-              Shop <ChevronDown className="w-4 h-4"/>
-            </Link>
-            
-            {/* Mega Menu Dropdown */}
-            <div className="absolute top-full left-0 mt-2 w-[300px] bg-white border border-[#E8E8E8] shadow-lg rounded-sm opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 p-6 flex gap-8">
-              {/* Kadın */}
-              <div className="flex flex-col flex-1">
-                <h3 className="font-bold text-[#252B42] mb-4">Kadın</h3>
-                <div className="flex flex-col gap-3">
-                  <Link to="/shop/kadin/bags/1" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Bags</Link>
-                  <Link to="/shop/kadin/belts/2" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Belts</Link>
-                  <Link to="/shop/kadin/cosmetics/3" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Cosmetics</Link>
-                  <Link to="/shop/kadin/hats/4" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Hats</Link>
-                </div>
-              </div>
-              
-              {/* Erkek */}
-              <div className="flex flex-col flex-1">
-                <h3 className="font-bold text-[#252B42] mb-4">Erkek</h3>
-                <div className="flex flex-col gap-3">
-                  <Link to="/shop/erkek/bags/5" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Bags</Link>
-                  <Link to="/shop/erkek/belts/6" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Belts</Link>
-                  <Link to="/shop/erkek/cosmetics/7" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Cosmetics</Link>
-                  <Link to="/shop/erkek/hats/8" className="text-sm text-[#737373] font-semibold hover:text-[#23A6F0]">Hats</Link>
-                </div>
-              </div>
+    <header className="bg-white">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:flex-nowrap md:px-10">
+        <Link to="/" onClick={closeMenus} className="text-2xl font-bold tracking-wide text-[#252B42]">Bandage</Link>
+        <nav aria-label="Main" id="main-navigation" onClick={event => { if (event.target.closest('a')) closeMenus(); }}
+          className={`${isMenuOpen ? 'flex' : 'hidden'} order-last w-full flex-col gap-4 text-sm font-semibold text-[#59616c] md:order-none md:flex md:w-auto md:flex-row md:items-center md:gap-5`}>
+          <Link to="/">Home</Link>
+          <div className="relative" onMouseEnter={() => setCategoriesOpen(true)} onMouseLeave={() => setCategoriesOpen(false)}
+            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setCategoriesOpen(false); }}
+            onKeyDown={event => { if (event.key === 'Escape') setCategoriesOpen(false); }}>
+            <div className="flex items-center gap-1">
+              <Link to="/shop">Shop</Link>
+              <button type="button" aria-label="Shop categories" aria-expanded={categoriesOpen}
+                onClick={() => setCategoriesOpen(true)}><ChevronDown className="size-4" /></button>
             </div>
+            {categoriesOpen && <div className="z-50 mt-1 flex max-h-[60vh] gap-8 overflow-auto rounded border border-gray-200 bg-white p-4 md:absolute md:left-0 md:top-full md:mt-0 md:w-80 md:shadow-lg">
+              {['k', 'e'].map(gender => (
+                <div key={gender} className="flex flex-1 flex-col gap-2">
+                  <h2 className="font-bold text-[#252B42]">{gender === 'k' ? 'Kadın' : 'Erkek'}</h2>
+                  {categories.filter(category => category.gender === gender).map(category => (
+                    <Link key={category.id} className="hover:text-[#23856D]"
+                      to={`/shop/${gender === 'k' ? 'kadin' : 'erkek'}/${category.code.split(':')[1]}/${category.id}`}>{category.title}</Link>
+                  ))}
+                </div>
+              ))}
+            </div>}
           </div>
-
-          <Link to="/about" className="hover:text-[#23A6F0]">About</Link>
-          <Link to="/blog" className="hover:text-[#23A6F0]">Blog</Link>
-          <Link to="/contact" className="hover:text-[#23A6F0]">Contact</Link>
-          <Link to="/pages" className="hover:text-[#23A6F0]">Pages</Link>
+          <Link to="/about">About</Link><Link to="/team">Team</Link><Link to="/contact">Contact</Link>
         </nav>
-
-        {/* Desktop Right icons */}
-        <div className="hidden md:flex flex-row items-center gap-8 text-[#23A6F0] font-semibold text-sm">
-          {user?.name ? (
-            <div className="flex items-center gap-2">
-              <img src={user.gravatar || `https://ui-avatars.com/api/?name=${user.name}`} alt={user.name} className="w-8 h-8 rounded-full" />
-              <span className="text-[#252B42] font-bold">{user.name}</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-               <User className="w-4 h-4" />
-               <Link to="/login" className="hover:text-blue-700">Login</Link>
-               <span>/</span>
-               <Link to="/signup" className="hover:text-blue-700">Register</Link>
+        <div className="flex items-center gap-3 text-sm text-[#23856D]">
+          {user?.email ? <AccountDropdown user={user} /> : (
+            <div className="flex items-center gap-1 font-semibold">
+              <User className="hidden size-4 lg:block" /><Link to={{ pathname: '/login', state: { from: location } }} onClick={closeMenus}>Login</Link>
+              <span>/</span><Link to="/signup" onClick={closeMenus}>Register</Link>
             </div>
           )}
-          <div className="flex items-center gap-6">
-            <button><Search className="w-4 h-4" /></button>
-            <button className="flex items-center gap-1"><ShoppingCart className="w-4 h-4" /> 1</button>
-            <button className="flex items-center gap-1"><Heart className="w-4 h-4" /> 1</button>
-          </div>
+          <CartDropdown />
+          <button type="button" aria-label="Navigation menu" aria-expanded={isMenuOpen} aria-controls="main-navigation"
+            onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden"><Menu size={22} /></button>
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      {isMenuOpen && (
-        <nav className="flex flex-col items-center gap-6 py-12 bg-white md:hidden text-2xl text-[#737373]">
-          <Link to="/" onClick={() => setIsMenuOpen(false)}>Home</Link>
-          <Link to="/shop" onClick={() => setIsMenuOpen(false)}>Shop</Link>
-          <Link to="/about" onClick={() => setIsMenuOpen(false)}>About</Link>
-          <Link to="/contact" onClick={() => setIsMenuOpen(false)}>Contact</Link>
-        </nav>
-      )}
     </header>
   );
 };

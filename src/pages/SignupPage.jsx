@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,14 +14,14 @@ const SignupPage = () => {
   const history = useHistory();
   const [isLoading, setIsLoading] = useState(false);
 
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm({
     defaultValues: {
       role_id: "" 
     }
   });
 
-  const selectedRoleId = watch('role_id');
-  const password = watch('password');
+  const selectedRoleId = useWatch({ control, name: 'role_id' });
+  const password = useWatch({ control, name: 'password' });
 
   useEffect(() => {
     dispatch(fetchRoles());
@@ -58,7 +58,7 @@ const SignupPage = () => {
     }
 
     axiosInstance.post('/signup', payload)
-      .then(res => {
+      .then(() => {
         toast.success("You need to click link in email to activate your account!");
         history.goBack();
       })
