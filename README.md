@@ -20,3 +20,5 @@ npm run dev
 - [Postman koleksiyonu](./postman_collection.json)
 
 Girişten sonra “Remember Me” seçiliyse token `localStorage` içinde saklanır. Sipariş testlerinde `orderToken` değişkenine eğitim hesabının token’ı yazılır. `Create order` isteği eğitim hesabına sipariş kaydeder.
+
+T21 taksit ekranını denemek için son kullanma tarihi gelecekte olan `4242 4242 4242 4242` test kartını ekleyin. Workintech kart için taksit bilgisi döndürmezse bu kartta 2 ve 3 taksit önizlemesi görünür. Workintech siparişi toplam tutarla kaydeder.

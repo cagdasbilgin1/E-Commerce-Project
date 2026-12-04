@@ -4,7 +4,7 @@ import { axiosInstance } from '../api/axiosInstance';
 import { expireSession } from '../store/actions/clientActions';
 import { setPayment } from '../store/actions/shoppingCartActions';
 import { currency, orderTotals } from '../store/cartTotals';
-import { isExpired, installmentCounts } from '../store/cardPayment';
+import { hasDemoInstallments, isExpired, installmentCounts } from '../store/cardPayment';
 import PlaceOrderForm from './PlaceOrderForm';
 import CardForm from './CardForm';
 
@@ -82,6 +82,8 @@ export default function CardPayment() {
   }
 
   const selected = cards.find(card => card.id === payment.cardId);
+  const counts = selected ? installmentCounts(selected) : [];
+  const demo = selected && hasDemoInstallments(selected);
   return (
     <div className="mt-5 border-t border-gray-200 pt-4">
       {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
@@ -121,11 +123,15 @@ export default function CardPayment() {
           </fieldset>
           {selected && <fieldset disabled={busy || submitting} className="mt-6">
             <legend className="font-bold">Payment options</legend>
-            {installmentCounts(selected).map(count => (
+            {counts.length > 1 && <p className="mt-2 text-sm text-gray-600">
+              {demo ? 'Demo installments for this test card. ' : ''}
+              The installment schedule is a preview. Workintech records the full order total.
+            </p>}
+            {counts.map(count => (
               <label key={count} className="flex items-center gap-2 border-b border-gray-200 py-3 text-sm">
                 <input type="radio" name="installments" checked={payment.installments === count}
                   onChange={() => dispatch(setPayment({ cardId: selected.id, installments: count }))} />
-                <span>{count === 1 ? 'Single payment' : `${count} installments`}</span>
+                <span>{count === 1 ? 'Single payment' : `${count} installments${demo ? ' (demo)' : ''}`}</span>
                 <span className="ml-auto text-right tabular-nums">{paymentAmount(grandTotal, count)}</span>
               </label>
             ))}
