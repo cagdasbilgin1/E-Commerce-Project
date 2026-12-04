@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import TeamMembers from '../components/TeamMembers';
 import street from '../assets/images/blog-street.jpg';
 
 export default function AboutPage() {
@@ -16,8 +17,18 @@ export default function AboutPage() {
         <h2 className="text-2xl font-bold">Inside the project</h2>
         <div className="max-w-lg leading-relaxed text-gray-700">
           <p>The store uses the Workintech catalog and a demonstration checkout. Orders are saved to your account. Use test card details when trying checkout.</p>
-          <Link to="/team" className="mt-4 inline-block font-bold text-[#176951] underline">Meet the team</Link>
         </div>
+      </section>
+      <section className="mt-12 border-t border-gray-200 pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-3xl font-bold">Meet our team</h2>
+          <Link to="/team" className="font-semibold text-[#176951] underline">Team page</Link>
+        </div>
+        <TeamMembers />
+      </section>
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-[#252B42] p-7 text-white md:p-10">
+        <h2 className="text-2xl font-bold">Questions about Bandage?</h2>
+        <Link to="/contact" className="rounded border border-white px-5 py-3 font-bold hover:bg-white hover:text-[#252B42]">Contact us</Link>
       </section>
     </div>
   );

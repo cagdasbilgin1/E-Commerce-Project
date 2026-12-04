@@ -1,4 +1,4 @@
-import { ArrowUpRight, Package, Users } from 'lucide-react';
+import { ArrowUpRight, MessageSquare, Package, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import umbrellas from '../assets/images/blog-umbrellas.jpg';
 
@@ -16,16 +16,26 @@ export default function ContactPage() {
         </div>
         <img src={umbrellas} alt="Colorful umbrellas above a pedestrian street" className="h-52 w-full object-cover md:h-full md:max-h-96" />
       </section>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <Link to="/orders" className="rounded-lg border border-gray-200 p-6 hover:border-[#23856D]">
-          <Package aria-hidden="true" className="mb-3 text-[#23856D]" /><h2 className="text-xl font-bold">Previous orders</h2>
-          <p className="mt-1 text-gray-600">View your order total and the items you purchased.</p>
-        </Link>
-        <Link to="/team" className="rounded-lg border border-gray-200 p-6 hover:border-[#23856D]">
-          <Users aria-hidden="true" className="mb-3 text-[#23856D]" /><h2 className="text-xl font-bold">Meet the team</h2>
-          <p className="mt-1 text-gray-600">Find out who works on Bandage.</p>
-        </Link>
-      </div>
+      <section className="py-10 md:py-16" aria-labelledby="contact-options">
+        <h2 id="contact-options" className="mb-7 text-center text-3xl font-bold">How can we help?</h2>
+        <div className="flex flex-col items-stretch md:flex-row md:items-center">
+          <Link to="/orders" className="flex flex-1 flex-col items-center gap-3 border border-gray-200 p-8 text-center hover:bg-gray-50">
+            <Package aria-hidden="true" size={32} className="text-[#23856D]" /><h3 className="text-xl font-bold">Order details</h3>
+            <p className="text-sm">Find the items and total for a past purchase.</p>
+            <span className="font-semibold text-[#176951] underline">Previous orders</span>
+          </Link>
+          <a href="https://github.com/cagdasbilgin1/E-Commerce-Project/issues" className="flex flex-1 flex-col items-center gap-3 bg-[#252B42] px-8 py-12 text-center text-white">
+            <MessageSquare aria-hidden="true" size={32} /><h3 className="text-xl font-bold">Storefront support</h3>
+            <p className="text-sm">Check reported problems and follow project updates.</p>
+            <span className="font-semibold underline">Browse project issues</span>
+          </a>
+          <Link to="/team" className="flex flex-1 flex-col items-center gap-3 border border-gray-200 p-8 text-center hover:bg-gray-50">
+            <Users aria-hidden="true" size={32} className="text-[#23856D]" /><h3 className="text-xl font-bold">Our team</h3>
+            <p className="text-sm">Find out who builds and manages the store.</p>
+            <span className="font-semibold text-[#176951] underline">Meet the team</span>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

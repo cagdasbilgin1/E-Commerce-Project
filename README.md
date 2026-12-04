@@ -2,6 +2,8 @@
 
 Workintech bitirme projesinin React ve Vite ile geliştirilen mağaza arayüzü. Ürün katalogları, üyelik, sepet, iki adımlı sipariş ve sipariş geçmişi hazır eğitim API’siyle çalışır. Ödeme akışı test kartları içindir.
 
+[Canlı mağazayı aç](https://e-commerce-project-jet-kappa.vercel.app)
+
 ## Yerel geliştirme
 
 ```sh
