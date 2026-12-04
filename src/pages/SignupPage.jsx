@@ -13,6 +13,9 @@ const SignupPage = () => {
   
   const history = useHistory();
   const [isLoading, setIsLoading] = useState(false);
+  const [rolesFailed, setRolesFailed] = useState(false);
+  const [rolesAttempt, setRolesAttempt] = useState(0);
+  const rolesReady = roles.length > 0;
 
   const { register, handleSubmit, control, setValue, formState: { errors } } = useForm({
     defaultValues: {
@@ -24,8 +27,12 @@ const SignupPage = () => {
   const password = useWatch({ control, name: 'password' });
 
   useEffect(() => {
-    dispatch(fetchRoles());
-  }, [dispatch]);
+    const request = new AbortController();
+    dispatch(fetchRoles(request.signal)).catch(() => {
+      if (!request.signal.aborted) setRolesFailed(true);
+    });
+    return () => request.abort();
+  }, [dispatch, rolesAttempt]);
 
   // Set default role once roles are populated
   useEffect(() => {
@@ -73,9 +80,6 @@ const SignupPage = () => {
   const selectedRoleCode = roles.find(r => r.id == selectedRoleId)?.code;
   const isStore = selectedRoleCode === 'store';
   
-  // Default selection
-  const customerRole = roles.find(r => r.code === 'customer');
-
   return (
     <div className="w-full flex flex-col items-center py-12 px-6 bg-[#FAFAFA] min-h-screen">
       <div className="w-full max-w-lg bg-white p-8 rounded-lg shadow-sm border border-[#E8E8E8]">
@@ -142,16 +146,31 @@ const SignupPage = () => {
 
           {/* Role Selection */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-bold text-[#252B42]">Role</label>
+            <label htmlFor="signup-role" className="text-sm font-bold text-[#252B42]">Role</label>
             <select 
+              id="signup-role"
               className="border border-[#E8E8E8] rounded p-3 outline-none focus:border-[#23A6F0] bg-white"
-              defaultValue={customerRole?.id || ""}
+              disabled={!rolesReady}
               {...register("role_id", { required: "Role is required" })}
             >
+              <option value="" disabled>
+                {rolesReady ? 'Select a role' : rolesFailed ? 'Roles unavailable' : 'Loading roles…'}
+              </option>
               {roles.map(role => (
                 <option key={role.id} value={role.id}>{role.name}</option>
               ))}
             </select>
+            {rolesFailed && !rolesReady && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <p role="alert" className="text-red-600">Could not load signup roles.</p>
+                <button type="button" className="font-semibold text-[#176951] underline" onClick={() => {
+                  setRolesFailed(false);
+                  setRolesAttempt(attempt => attempt + 1);
+                }}>
+                  Retry
+                </button>
+              </div>
+            )}
             {errors.role_id && <span className="text-red-500 text-xs font-semibold">{errors.role_id.message}</span>}
           </div>
 
@@ -217,7 +236,7 @@ const SignupPage = () => {
 
           <button 
             type="submit" 
-            disabled={isLoading}
+            disabled={isLoading || !rolesReady}
             className="mt-4 bg-[#23A6F0] text-white px-6 py-4 font-bold rounded hover:bg-blue-500 transition disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading && <Loader2 className="w-5 h-5 animate-spin" />}

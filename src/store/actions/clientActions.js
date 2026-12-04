@@ -15,19 +15,15 @@ import { setAddress, setPayment } from './shoppingCartActions';
 import md5 from 'md5';
 import { toast } from 'react-toastify';
 
-export const fetchRoles = () => async (dispatch, getState) => {
+export const fetchRoles = signal => async (dispatch, getState) => {
   const { roles } = getState().client;
-  
-  if (roles && roles.length > 0) {
-    return; // Already fetched
-  }
+  if (roles.length > 0) return;
 
-  try {
-    const response = await axiosInstance.get('/roles');
-    dispatch(setRoles(response.data));
-  } catch (error) {
-    console.error('Failed to fetch roles:', error);
+  const { data } = await axiosInstance.get('/roles', { signal });
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error('No signup roles are available');
   }
+  if (!signal?.aborted) dispatch(setRoles(data));
 };
 
 export const loginUser = (credentials, rememberMe, history) => async (dispatch) => {
