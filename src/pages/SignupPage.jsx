@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { useHistory } from 'react-router-dom';
+import { Link, useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import { accountApi, springAccounts } from '../api/accountApi';
+import { axiosInstance } from '../api/axiosInstance';
 import { Loader2 } from 'lucide-react';
 import { fetchRoles } from '../store/actions/clientActions';
 
-const SignupPage = () => {
+const SignupPage = ({ workintech = false, email = '' }) => {
   const dispatch = useDispatch();
-  const roles = useSelector(state => state.client.roles);
+  const roles = useSelector(state => workintech ? state.client.workintechRoles : state.client.roles);
   
   const history = useHistory();
   const [isLoading, setIsLoading] = useState(false);
@@ -19,7 +20,8 @@ const SignupPage = () => {
 
   const { register, handleSubmit, control, setValue, formState: { errors } } = useForm({
     defaultValues: {
-      role_id: "" 
+      role_id: "",
+      email,
     }
   });
 
@@ -28,11 +30,11 @@ const SignupPage = () => {
 
   useEffect(() => {
     const request = new AbortController();
-    dispatch(fetchRoles(request.signal)).catch(() => {
+    dispatch(fetchRoles(request.signal, workintech)).catch(() => {
       if (!request.signal.aborted) setRolesFailed(true);
     });
     return () => request.abort();
-  }, [dispatch, rolesAttempt]);
+  }, [dispatch, rolesAttempt, workintech]);
 
   // Set default role once roles are populated
   useEffect(() => {
@@ -64,17 +66,31 @@ const SignupPage = () => {
       };
     }
 
-    accountApi.post('/signup', payload)
-      .then(() => {
-        if (springAccounts) {
-          history.replace('/verify-email', { email: payload.email, registered: true });
+    const useSpring = springAccounts && !workintech;
+    const api = useSpring ? accountApi : axiosInstance;
+    api.post('/signup', payload, { timeout: 75000 })
+      .then(({ data }) => {
+        if (useSpring) {
+          if (data?.verificationRequired === false) {
+            toast.success('You can now sign in with your Bandage account.');
+            history.replace('/login');
+          } else {
+            history.replace('/verify-email', { email: payload.email, registered: true });
+          }
+          return;
+        }
+        if (workintech) {
+          history.replace('/profile', { workintechSignupRequested: true });
           return;
         }
         toast.success("You need to click link in email to activate your account!");
         history.goBack();
       })
       .catch(err => {
-        toast.error(err.response?.data?.message || "Signup failed!");
+        const timeout = err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT';
+        toast.error(err.response?.data?.message || (timeout
+          ? 'The signup result could not be confirmed. Try signing in before submitting again.'
+          : 'Signup failed!'));
       })
       .finally(() => {
         setIsLoading(false);
@@ -87,7 +103,10 @@ const SignupPage = () => {
   return (
     <div className="w-full flex flex-col items-center py-12 px-6 bg-[#FAFAFA] min-h-screen">
       <div className="w-full max-w-lg bg-white p-8 rounded-lg shadow-sm border border-[#E8E8E8]">
-        <h2 className="text-2xl font-bold text-[#252B42] text-center mb-8">Sign Up</h2>
+        <h2 className="text-2xl font-bold text-[#252B42] text-center mb-8">{workintech ? 'Workintech sign up' : 'Sign Up'}</h2>
+        {workintech && <p className="mb-4 text-sm">
+          This creates a separate Workintech account and asks Workintech to send an activation email.
+        </p>}
         
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           
@@ -244,8 +263,9 @@ const SignupPage = () => {
             className="mt-4 bg-[#23A6F0] text-white px-6 py-4 font-bold rounded hover:bg-blue-500 transition disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading && <Loader2 className="w-5 h-5 animate-spin" />}
-            {isLoading ? "Submitting..." : "Sign Up"}
+            {isLoading ? "Submitting..." : workintech ? 'Create Workintech account and request email' : "Sign Up"}
           </button>
+          {workintech && <Link to="/profile" className="text-sm underline">Back to profile</Link>}
         </form>
       </div>
     </div>

@@ -16,6 +16,7 @@ import AboutPage from './pages/AboutPage';
 import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
 import EmailVerificationPage from './pages/EmailVerificationPage';
+import ProfilePage from './pages/ProfilePage';
 import { springAccounts } from './api/accountApi';
 import { verifyAccount } from './store/actions/accountActions';
 import { verifyToken } from './store/actions/clientActions';
@@ -28,14 +29,18 @@ function App() {
   const dispatch = useDispatch();
 
   const user = useSelector(state => state.client.user);
+  const accountUser = useSelector(state => state.client.accountUser);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [checkingAccount, setCheckingAccount] = useState(springAccounts);
 
   useEffect(() => {
     const controller = new AbortController();
     dispatch(verifyToken(controller.signal)).finally(() => {
       if (!controller.signal.aborted) setCheckingSession(false);
     });
-    dispatch(verifyAccount(controller.signal));
+    dispatch(verifyAccount(controller.signal)).finally(() => {
+      if (!controller.signal.aborted) setCheckingAccount(false);
+    });
     dispatch(fetchCategories());
     return () => controller.abort();
   }, [dispatch]);
@@ -84,6 +89,14 @@ function App() {
               <SignupPage />
             </Route>
             {springAccounts && <Route exact path="/workintech-login" render={() => <LoginPage workintech />} />}
+            {springAccounts && <Route exact path={['/profile', '/profile/workintech-signup']} render={({ location }) => {
+              const account = accountUser.email ? accountUser : user;
+              if (!account.email && (checkingAccount || checkingSession)) return <p role="status" className="p-8">Checking your session…</p>;
+              if (!account.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
+              return location.pathname === '/profile'
+                ? <ProfilePage account={account} workintechAccount={user} />
+                : <SignupPage workintech email={account.email} />;
+            }} />}
             {springAccounts && <Route exact path="/verify-email" component={EmailVerificationPage} />}
             <Route path="/login">
               <LoginPage />

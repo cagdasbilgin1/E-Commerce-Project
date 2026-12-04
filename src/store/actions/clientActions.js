@@ -4,7 +4,7 @@ export const SET_THEME = 'SET_THEME';
 export const SET_LANGUAGE = 'SET_LANGUAGE';
 
 export const setUser = (user) => ({ type: SET_USER, payload: user });
-export const setRoles = (roles) => ({ type: SET_ROLES, payload: roles });
+export const setRoles = (roles, source) => ({ type: SET_ROLES, payload: roles, source });
 export const setTheme = (theme) => ({ type: SET_THEME, payload: theme });
 export const setLanguage = (language) => ({ type: SET_LANGUAGE, payload: language });
 
@@ -16,15 +16,20 @@ import { setAddress, setPayment } from './shoppingCartActions';
 import md5 from 'md5';
 import { toast } from 'react-toastify';
 
-export const fetchRoles = signal => async (dispatch, getState) => {
-  const { roles } = getState().client;
+export const fetchRoles = (signal, workintech = false) => async (dispatch, getState) => {
+  const source = workintech ? 'workintechRoles' : 'roles';
+  const roles = getState().client[source];
   if (roles.length > 0) return;
 
-  const { data } = await accountApi.get('/roles', { signal });
-  if (!Array.isArray(data) || data.length === 0) {
+  const api = workintech ? axiosInstance : accountApi;
+  const { data } = await api.get('/roles', { signal });
+  const available = Array.isArray(data)
+    ? (workintech ? data.filter(role => role.code === 'customer' || role.code === 'store') : data)
+    : [];
+  if (available.length === 0) {
     throw new Error('No signup roles are available');
   }
-  if (!signal?.aborted) dispatch(setRoles(data));
+  if (!signal?.aborted) dispatch(setRoles(available, source));
 };
 
 export const loginUser = (credentials, rememberMe, history) => async (dispatch) => {

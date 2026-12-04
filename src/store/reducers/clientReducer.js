@@ -8,6 +8,7 @@ const initialState = {
   addressList: [],
   creditCards: [],
   roles: [],
+  workintechRoles: [],
   theme: 'light',
   language: 'en'
 };
@@ -19,7 +20,7 @@ const clientReducer = (state = initialState, action) => {
     case SET_ACCOUNT_USER:
       return { ...state, accountUser: action.payload };
     case SET_ROLES:
-      return { ...state, roles: action.payload };
+      return { ...state, [action.source ?? 'roles']: action.payload };
     case SET_THEME:
       return { ...state, theme: action.payload };
     case SET_LANGUAGE:

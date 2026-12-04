@@ -13,6 +13,7 @@ const LoginPage = ({ workintech = false }) => {
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [accountError, setAccountError] = useState('');
+  const [verificationRequired, setVerificationRequired] = useState(false);
   const useSpring = springAccounts && !workintech;
 
   const { register, handleSubmit, formState: { errors } } = useForm();
@@ -26,6 +27,7 @@ const LoginPage = ({ workintech = false }) => {
     };
 
     setAccountError('');
+    setVerificationRequired(false);
     const signIn = useSpring
       ? dispatch(loginAccount(credentials, Boolean(data.rememberMe))).then(() => {
         const from = location.state?.from;
@@ -34,7 +36,10 @@ const LoginPage = ({ workintech = false }) => {
       : dispatch(loginUser(credentials, data.rememberMe, history));
     signIn
       .catch(error => {
-        if (useSpring) setAccountError(error.response?.data?.message ?? 'Sign-in could not be completed.');
+        if (useSpring) {
+          setAccountError(error.response?.data?.message ?? 'Sign-in could not be completed.');
+          setVerificationRequired(error.response?.status === 403);
+        }
       })
       .finally(() => {
         setIsLoading(false);
@@ -93,7 +98,7 @@ const LoginPage = ({ workintech = false }) => {
           </button>
         </form>
         {useSpring && <div className="mt-4 grid gap-2 text-sm underline">
-          <Link to="/verify-email">Resend verification email</Link>
+          {verificationRequired && <Link to="/verify-email">Resend verification email</Link>}
           <Link to={{ pathname: '/workintech-login', state: location.state }}>Sign in with Workintech for orders</Link>
         </div>}
       </div>

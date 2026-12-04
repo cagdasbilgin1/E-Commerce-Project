@@ -44,9 +44,11 @@ Render’ın ücretsiz web servisi boşta kaldığında uyur. Ücretsiz PostgreS
 
 ### Spring Boot hesapları
 
-Spring Boot kayıt, giriş, e-posta doğrulama ve yeniden gönderim işlemlerini `/auth` altında sunar. Vercel bu istekleri `/api/auth` üzerinden iletir. Canlıda yeni formu açmak için önce Render’da `AUTH_MAIL_API_KEY` ve doğrulanmış gönderen adresi `AUTH_MAIL_FROM` değerlerini tanımlayın. Gönderim Resend HTTPS API’sini kullanır. `AUTH_ACTIVATION_PAGE` değiştirilirse mağazanın `/verify-email` adresine işaret etmelidir.
+Mağaza kayıt ve giriş işlemlerini Spring Boot’a gönderir. Vercel bu istekleri `/api/auth` üzerinden iletir. Yeni mağaza hesapları varsayılan olarak aktivasyon e-postası almadan giriş yapabilir. Daha önce doğrulama zorunluluğuyla açılmış hesapların doğrulama durumu korunur.
 
-Gönderim doğrulandıktan sonra Vercel’de `VITE_ACCOUNT_API=spring` ayarıyla yeni bir dağıtım oluşturun. Aynı ayar Vite geliştirme sunucusunda da kullanılabilir. Sepet, adres, kart ve sipariş işlemleri Workintech ile çalışır. Kullanıcı bu işlemler için mevcut Workintech hesabıyla ayrı oturum açar. İki oturumun token’ları farklı anahtarlarda tutulur.
+Adres, kart ve sipariş işlemleri Workintech hesabının ayrı oturumunu kullanır. Profildeki Workintech kayıt formu, yalnızca kullanıcı gönderdiğinde Workintech’ten yeni hesap ve aktivasyon e-postası ister. Mevcut Workintech hesapları için bu form yeniden gönderim sağlamaz.
+
+Spring Boot’un e-posta doğrulamasını yeni kayıtlar için tekrar zorunlu kılmak isterseniz Render’da `AUTH_REQUIRE_EMAIL_VERIFICATION=true`, `AUTH_MAIL_API_KEY` ve doğrulanmış `AUTH_MAIL_FROM` değerlerini tanımlayın. `AUTH_ACTIVATION_PAGE` mağazanın `/verify-email` adresine işaret etmelidir.
 
 - `GET /categories` kategori dizisini döndürür.
 - `GET /products?category=3&filter=ceket&sort=price:desc&limit=25&offset=0` filtrelenmiş ürünleri ve sayfalama öncesi `total` değerini döndürür.
