@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, User, ChevronDown } from 'lucide-react';
 import { expireSession } from '../store/actions/clientActions';
+import { logoutAccount } from '../store/actions/accountActions';
 import CartDropdown from '../components/CartDropdown';
 
 function AccountDropdown({ user }) {
@@ -16,7 +17,7 @@ function AccountDropdown({ user }) {
       </summary>
       <div className="absolute right-0 z-50 mt-2 grid w-40 rounded border border-gray-200 bg-white text-[#252B42] shadow-lg">
         <Link to="/orders" onClick={event => { event.currentTarget.closest('details').open = false; }} className="p-3 hover:bg-gray-50">Previous orders</Link>
-        <button type="button" className="p-3 text-left hover:bg-gray-50" onClick={() => dispatch(expireSession())}>Log out</button>
+        <button type="button" className="p-3 text-left hover:bg-gray-50" onClick={() => { dispatch(logoutAccount()); dispatch(expireSession()); }}>Log out</button>
       </div>
     </details>
   );
@@ -26,7 +27,7 @@ const Header = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const categories = useSelector(state => state.product.categories);
-  const user = useSelector(state => state.client.user);
+  const user = useSelector(state => state.client.accountUser.email ? state.client.accountUser : state.client.user);
 
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   function closeMenus() {

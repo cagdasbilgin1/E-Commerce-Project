@@ -15,6 +15,9 @@ import TeamPage from './pages/TeamPage';
 import AboutPage from './pages/AboutPage';
 import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
+import EmailVerificationPage from './pages/EmailVerificationPage';
+import { springAccounts } from './api/accountApi';
+import { verifyAccount } from './store/actions/accountActions';
 import { verifyToken } from './store/actions/clientActions';
 import { fetchCategories } from './store/actions/productActions';
 
@@ -32,6 +35,7 @@ function App() {
     dispatch(verifyToken(controller.signal)).finally(() => {
       if (!controller.signal.aborted) setCheckingSession(false);
     });
+    dispatch(verifyAccount(controller.signal));
     dispatch(fetchCategories());
     return () => controller.abort();
   }, [dispatch]);
@@ -54,7 +58,7 @@ function App() {
             <Route exact path="/cart" component={ShoppingCartPage} />
             <Route exact path={["/checkout", "/orders"]} render={({ location, match }) => {
               if (checkingSession) return <p role="status" className="p-8">Checking your session…</p>;
-              if (!user.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
+              if (!user.email) return <Redirect to={{ pathname: springAccounts ? '/workintech-login' : '/login', state: { from: location } }} />;
               return (
                 <Suspense fallback={<p role="status" className="p-8">Loading…</p>}>
                   {match.path === '/orders' ? <PreviousOrdersPage key={user.email} /> : <CheckoutPage />}
@@ -79,6 +83,8 @@ function App() {
             <Route path="/signup">
               <SignupPage />
             </Route>
+            {springAccounts && <Route exact path="/workintech-login" render={() => <LoginPage workintech />} />}
+            {springAccounts && <Route exact path="/verify-email" component={EmailVerificationPage} />}
             <Route path="/login">
               <LoginPage />
             </Route>

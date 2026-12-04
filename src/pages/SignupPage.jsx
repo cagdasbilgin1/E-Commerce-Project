@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
-import { axiosInstance } from '../api/axiosInstance';
+import { accountApi, springAccounts } from '../api/accountApi';
 import { Loader2 } from 'lucide-react';
 import { fetchRoles } from '../store/actions/clientActions';
 
@@ -64,8 +64,12 @@ const SignupPage = () => {
       };
     }
 
-    axiosInstance.post('/signup', payload)
+    accountApi.post('/signup', payload)
       .then(() => {
+        if (springAccounts) {
+          history.replace('/verify-email', { email: payload.email, registered: true });
+          return;
+        }
         toast.success("You need to click link in email to activate your account!");
         history.goBack();
       })

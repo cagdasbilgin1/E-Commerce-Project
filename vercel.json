@@ -3,6 +3,7 @@
     { "source": "/api/catalog/categories", "destination": "https://bandage-catalog-api.onrender.com/categories" },
     { "source": "/api/catalog/products", "destination": "https://bandage-catalog-api.onrender.com/products" },
     { "source": "/api/catalog/products/:productId", "destination": "https://bandage-catalog-api.onrender.com/products/:productId" },
+    { "source": "/api/auth/:path*", "destination": "https://bandage-catalog-api.onrender.com/auth/:path*" },
     { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
   ]
 }

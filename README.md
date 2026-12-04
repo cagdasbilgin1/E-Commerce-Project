@@ -42,6 +42,12 @@ Vercel’de `vercel.json` yalnızca katalog yollarını [Render’daki Spring Bo
 
 Render’ın ücretsiz web servisi boşta kaldığında uyur. Ücretsiz PostgreSQL örneği oluşturulduktan 30 gün sonra sona erer. [Render plan koşulları](https://render.com/docs/free)
 
+### Spring Boot hesapları
+
+Spring Boot kayıt, giriş, e-posta doğrulama ve yeniden gönderim işlemlerini `/auth` altında sunar. Vercel bu istekleri `/api/auth` üzerinden iletir. Canlıda yeni formu açmak için önce Render’da `AUTH_MAIL_API_KEY` ve doğrulanmış gönderen adresi `AUTH_MAIL_FROM` değerlerini tanımlayın. Gönderim Resend HTTPS API’sini kullanır. `AUTH_ACTIVATION_PAGE` değiştirilirse mağazanın `/verify-email` adresine işaret etmelidir.
+
+Gönderim doğrulandıktan sonra Vercel’de `VITE_ACCOUNT_API=spring` ayarıyla yeni bir dağıtım oluşturun. Aynı ayar Vite geliştirme sunucusunda da kullanılabilir. Sepet, adres, kart ve sipariş işlemleri Workintech ile çalışır. Kullanıcı bu işlemler için mevcut Workintech hesabıyla ayrı oturum açar. İki oturumun token’ları farklı anahtarlarda tutulur.
+
 - `GET /categories` kategori dizisini döndürür.
 - `GET /products?category=3&filter=ceket&sort=price:desc&limit=25&offset=0` filtrelenmiş ürünleri ve sayfalama öncesi `total` değerini döndürür.
 - `GET /products/322` bir ürünün ayrıntılarını döndürür. Kayıt bulunamadığında HTTP 404 döner.

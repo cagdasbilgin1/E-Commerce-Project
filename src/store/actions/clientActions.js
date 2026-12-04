@@ -10,6 +10,7 @@ export const setLanguage = (language) => ({ type: SET_LANGUAGE, payload: languag
 
 // Thunk action creator
 import { axiosInstance } from '../../api/axiosInstance';
+import { accountApi } from '../../api/accountApi';
 
 import { setAddress, setPayment } from './shoppingCartActions';
 import md5 from 'md5';
@@ -19,7 +20,7 @@ export const fetchRoles = signal => async (dispatch, getState) => {
   const { roles } = getState().client;
   if (roles.length > 0) return;
 
-  const { data } = await axiosInstance.get('/roles', { signal });
+  const { data } = await accountApi.get('/roles', { signal });
   if (!Array.isArray(data) || data.length === 0) {
     throw new Error('No signup roles are available');
   }
