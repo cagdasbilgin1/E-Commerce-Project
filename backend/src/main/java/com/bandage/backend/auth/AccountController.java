@@ -40,8 +40,8 @@ class AccountController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    void signup(@Valid @RequestBody Signup input) {
-        accounts.signup(input);
+    SignupResult signup(@Valid @RequestBody Signup input) {
+        return new SignupResult(accounts.signup(input));
     }
 
     @PostMapping("/resend")
@@ -85,6 +85,7 @@ class AccountController {
     }
 
     record Role(int id, String name, String code) {}
+    record SignupResult(boolean verificationRequired) {}
     record Address(@NotBlank @Email @Size(max = 254) String email) {}
     record Activation(@NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String token) {}
     record Login(@NotBlank @Email @Size(max = 254) String email, @NotNull @Size(max = 128) String password,

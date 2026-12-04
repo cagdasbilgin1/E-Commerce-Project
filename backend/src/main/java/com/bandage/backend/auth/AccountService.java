@@ -7,6 +7,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Locale;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
@@ -23,34 +24,41 @@ class AccountService {
     private final JdbcClient jdbc;
     private final ObjectMapper json;
     private final ActivationMail mail;
+    private final boolean requireVerification;
 
-    AccountService(JdbcClient jdbc, ObjectMapper json, ActivationMail mail) {
+    AccountService(JdbcClient jdbc, ObjectMapper json, ActivationMail mail,
+                   @Value("${bandage.auth.require-email-verification}") boolean requireVerification) {
         this.jdbc = jdbc;
         this.json = json;
         this.mail = mail;
+        this.requireVerification = requireVerification;
     }
 
     @Transactional
-    public void signup(AccountController.Signup input) {
-        mail.requireConfigured();
+    public boolean signup(AccountController.Signup input) {
+        if (requireVerification) mail.requireConfigured();
         int role = input.role_id();
         if ((role != 2 && role != 3) || (role == 2 && input.store() == null)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a valid signup role and fill in the required store information.");
         }
 
         String email = normalize(input.email());
-        String token = randomToken();
+        String token = requireVerification ? randomToken() : null;
         int created = jdbc.sql("""
                 INSERT INTO accounts (email, name, password_hash, role_id, store,
-                    activation_digest, activation_expires_at, activation_sent_at)
+                    activation_required, activation_digest, activation_expires_at, activation_sent_at)
                 VALUES (:email, :name, :password, :role, CAST(:store AS jsonb),
-                    :digest, CURRENT_TIMESTAMP + interval '24 hours', CURRENT_TIMESTAMP)
+                    :required, :digest,
+                    CASE WHEN :required THEN CURRENT_TIMESTAMP + interval '24 hours' END,
+                    CASE WHEN :required THEN CURRENT_TIMESTAMP END)
                 ON CONFLICT (email) DO NOTHING
                 """).param("email", email).param("name", input.name().strip())
                 .param("password", passwords.encode(input.password())).param("role", role)
                 .param("store", role == 2 ? json.writeValueAsString(input.store()) : null)
-                .param("digest", digest(token)).update();
-        if (created == 1) mail.send(email, token);
+                .param("required", requireVerification)
+                .param("digest", token == null ? null : digest(token)).update();
+        if (created == 1 && requireVerification) mail.send(email, token);
+        return requireVerification;
     }
 
     @Transactional
@@ -63,7 +71,7 @@ class AccountService {
                 SET activation_digest = :digest, activation_expires_at = CURRENT_TIMESTAMP + interval '24 hours',
                     activation_sent_at = CURRENT_TIMESTAMP
                 WHERE email = :email AND verified_at IS NULL
-                    AND activation_sent_at <= CURRENT_TIMESTAMP - interval '2 minutes'
+                    AND (activation_sent_at IS NULL OR activation_sent_at <= CURRENT_TIMESTAMP - interval '2 minutes')
                 """).param("digest", digest(token)).param("email", email).update();
         if (changed == 1) mail.send(email, token);
     }
@@ -79,7 +87,8 @@ class AccountService {
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public Session login(AccountController.Login input) {
         var account = jdbc.sql("""
-                SELECT id, email, name, role_id, password_hash, verified_at IS NOT NULL AS verified,
+                SELECT id, email, name, role_id, password_hash,
+                    (NOT activation_required OR verified_at IS NOT NULL) AS can_sign_in,
                     COALESCE(failed_logins >= 8 AND
                         login_window_started_at > CURRENT_TIMESTAMP - interval '5 minutes', false) AS throttled
                 FROM accounts WHERE email = :email FOR UPDATE
@@ -93,7 +102,7 @@ class AccountService {
             throw unauthorized();
         }
         LoginAccount user = account.get();
-        if (!user.verified()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verify your Bandage email before signing in.");
+        if (!user.canSignIn()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verify your Bandage email before signing in.");
 
         String token = randomToken();
         jdbc.sql("UPDATE accounts SET failed_logins = 0, login_window_started_at = NULL WHERE id = :id")
@@ -125,7 +134,8 @@ class AccountService {
         return jdbc.sql("""
                 SELECT a.id, a.email, a.name, a.role_id FROM accounts a
                 JOIN account_sessions s ON s.account_id = a.id
-                WHERE s.digest = :digest AND s.expires_at > CURRENT_TIMESTAMP AND a.verified_at IS NOT NULL
+                WHERE s.digest = :digest AND s.expires_at > CURRENT_TIMESTAMP
+                    AND (NOT a.activation_required OR a.verified_at IS NOT NULL)
                 """).param("digest", sessionDigest(authorization)).query(User.class).optional()
                 .orElseThrow(AccountService::unauthorized);
     }
@@ -164,7 +174,7 @@ class AccountService {
     }
 
     record LoginAccount(long id, String email, String name, int roleId, String passwordHash,
-                        boolean verified, boolean throttled) {}
+                        boolean canSignIn, boolean throttled) {}
     record User(long id, String email, String name, int roleId) {}
     record Session(String token, User user) {}
 }
