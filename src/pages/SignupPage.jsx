@@ -117,13 +117,9 @@ const SignupPage = () => {
               type="password"
               className="border border-[#E8E8E8] rounded p-3 outline-none focus:border-[#23A6F0]"
               placeholder="Your Password"
-              {...register("password", { 
-                required: "Password is required", 
-                minLength: { value: 8, message: "Minimum 8 characters" },
-                pattern: { 
-                  value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, 
-                  message: "Must include numbers, lower case, upper case and special chars" 
-                }
+              {...register("password", {
+                required: "Password is required",
+                minLength: { value: 5, message: "Minimum 5 characters" },
               })}
             />
             {errors.password && <span className="text-red-500 text-xs font-semibold">{errors.password.message}</span>}
