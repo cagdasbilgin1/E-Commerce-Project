@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import OrderSummary from '../components/OrderSummary';
 import { currency, selectedTotalCents, lineTotalCents } from '../store/cartTotals';
 import { Link, useHistory } from 'react-router-dom';
-import { addToCart, decreaseCartCount, removeCartItem, toggleCartItem } from '../store/actions/shoppingCartActions';
+import { addToCart, decreaseCartCount, removeCartItem, toggleCartItem } from '../store/actions/cartItemActions';
 
 const quantityButton = 'inline-flex size-8 items-center justify-center rounded hover:bg-slate-100 disabled:opacity-30';
 

@@ -1,4 +1,4 @@
-import { ORDER_STARTED, ORDER_FAILED, ORDER_COMPLETED, ADD_TO_CART, DECREASE_CART_COUNT, TOGGLE_CART_ITEM, REMOVE_CART_ITEM, SET_CART, RESET_CART, SET_PAYMENT, SET_ADDRESS } from '../actions/shoppingCartActions.js';
+import { ORDER_STARTED, ORDER_FAILED, ORDER_COMPLETED, ADD_TO_CART, SET_CART, RESET_CART, SET_PAYMENT, SET_ADDRESS } from '../actions/shoppingCartActions.js';
 
 const initialState = {
   submittingOrder: false,
@@ -19,20 +19,6 @@ const shoppingCartReducer = (state = initialState, action) => {
 
       return { ...state, cart };
     }
-    case DECREASE_CART_COUNT:
-      return {
-        ...state,
-        cart: state.cart.map(item => String(item.product.id) === String(action.payload) && item.count > 1
-          ? { ...item, count: item.count - 1 } : item),
-      };
-    case TOGGLE_CART_ITEM:
-      return {
-        ...state,
-        cart: state.cart.map(item => String(item.product.id) === String(action.payload)
-          ? { ...item, checked: !item.checked } : item),
-      };
-    case REMOVE_CART_ITEM:
-      return { ...state, cart: state.cart.filter(item => String(item.product.id) !== String(action.payload)) };
     case ORDER_STARTED:
       return { ...state, submittingOrder: true };
     case ORDER_FAILED:

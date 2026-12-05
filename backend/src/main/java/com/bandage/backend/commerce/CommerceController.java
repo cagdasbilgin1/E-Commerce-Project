@@ -21,11 +21,24 @@ class CommerceController {
     private final AccountService accounts;
     private final SavedCheckoutService saved;
     private final OrderService orders;
+    private final CartService cart;
 
-    CommerceController(AccountService accounts, SavedCheckoutService saved, OrderService orders) {
+    CommerceController(AccountService accounts, SavedCheckoutService saved, OrderService orders, CartService cart) {
         this.accounts = accounts;
         this.saved = saved;
         this.orders = orders;
+        this.cart = cart;
+    }
+
+    @GetMapping("/cart")
+    ResponseEntity<List<CartService.Item>> cart(@RequestHeader(value = "Authorization", required = false) String bearer) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cart.items(accounts.accountId(bearer)));
+    }
+
+    @PostMapping("/cart")
+    ResponseEntity<List<CartService.Item>> changeCart(@RequestHeader(value = "Authorization", required = false) String bearer,
+                                                      @Valid @RequestBody CartChange input) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cart.change(accounts.accountId(bearer), input));
     }
 
     @GetMapping("/user/address")
@@ -101,6 +114,11 @@ class CommerceController {
     }
 
     record SavedId(long id) {}
+
+    record CartChange(@NotNull UUID request_key, @NotNull CartService.Change change,
+                      @NotEmpty @Size(max = 1000) List<@NotNull @Valid CartItem> items) {}
+
+    record CartItem(@Positive long product_id, @Min(1) @Max(10000) int count) {}
 
     record AddressInput(@Positive Long id,
                         @NotBlank @Size(max = 100) String title,

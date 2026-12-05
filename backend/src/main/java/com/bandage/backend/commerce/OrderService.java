@@ -24,11 +24,13 @@ class OrderService {
     private final JdbcClient jdbc;
     private final ObjectMapper json;
     private final SavedCheckoutService saved;
+    private final CartService cart;
 
-    OrderService(JdbcClient jdbc, ObjectMapper json, SavedCheckoutService saved) {
+    OrderService(JdbcClient jdbc, ObjectMapper json, SavedCheckoutService saved, CartService cart) {
         this.jdbc = jdbc;
         this.json = json;
         this.saved = saved;
+        this.cart = cart;
     }
 
     List<Map<String, Object>> history(long owner) {
@@ -47,9 +49,7 @@ class OrderService {
     @Transactional
     public Confirmation create(long owner, CommerceController.OrderInput input) {
         // Serialize retries from one account before looking up the idempotency key.
-        jdbc.sql("SELECT id FROM accounts WHERE id = :owner FOR UPDATE").param("owner", owner)
-                .query(Long.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session."));
+        cart.lockOwner(owner);
         String request = json.writeValueAsString(input);
         var previous = jdbc.sql("""
                 SELECT id, request_details = CAST(:request AS jsonb) AS same_request FROM account_orders
@@ -106,6 +106,7 @@ class OrderService {
         for (var item : input.products()) {
             jdbc.sql("UPDATE products SET stock = stock - :count, sell_count = sell_count + :count WHERE id = :id")
                     .param("count", item.count()).param("id", item.product_id()).update();
+            cart.deduct(owner, item.product_id(), item.count());
         }
         return new Confirmation(id, true);
     }

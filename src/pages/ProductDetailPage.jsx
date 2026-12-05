@@ -1,15 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams, useHistory, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { fetchProduct } from '../store/actions/productActions';
-import { addToCart } from '../store/actions/shoppingCartActions';
+import { addToCart } from '../store/actions/cartItemActions';
 
 const ProductDetailPage = () => {
   const { productId } = useParams();
   const dispatch = useDispatch();
   const history = useHistory();
   const location = useLocation();
+  const [adding, setAdding] = useState(false);
   const detail = useSelector(state => state.product.detail);
   const current = detail.productId === productId;
   const product = current ? detail.product : null;
@@ -26,9 +27,13 @@ const ProductDetailPage = () => {
     else history.replace('/shop');
   };
 
-  const addAndOpenCart = () => {
-    dispatch(addToCart(product));
-    history.push('/cart');
+  const addAndOpenCart = async () => {
+    setAdding(true);
+    try {
+      if (await dispatch(addToCart(product)) && history.location === location) history.push('/cart');
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -62,9 +67,10 @@ const ProductDetailPage = () => {
               <button
                 type="button"
                 onClick={addAndOpenCart}
-                className="bg-[#23A6F0] text-white px-6 py-3 font-bold rounded hover:bg-blue-500 transition"
+                disabled={adding}
+                className="bg-[#23A6F0] text-white px-6 py-3 font-bold rounded hover:bg-blue-500 transition disabled:opacity-60"
               >
-                Add to Cart
+                {adding ? 'Adding…' : 'Add to Cart'}
               </button>
             </div>
           </div>

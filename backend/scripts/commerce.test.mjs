@@ -30,11 +30,12 @@ async function account() {
   return login.data.token;
 }
 
-test('commerce enforces ownership, validates prices and stock, and records a retry only once', async () => {
+test('account cart and checkout enforce ownership and preserve remaining quantities', async () => {
   const addressPath = '/commerce/user/address';
   const cardPath = '/commerce/user/card';
   const orderPath = '/commerce/order';
-  for (const path of [addressPath, cardPath, orderPath]) {
+  const cartPath = '/commerce/cart';
+  for (const path of [addressPath, cardPath, orderPath, cartPath]) {
     assert.equal((await request(path)).status, 401);
   }
 
@@ -79,6 +80,23 @@ test('commerce enforces ownership, validates prices and stock, and records a ret
   const catalog = await request('/products/322');
   assert.equal(catalog.status, 200);
   const product = catalog.data;
+  const change = (kind, id, count = 1) => ({
+    request_key: randomUUID(), change: kind, items: [{ product_id: id, count }],
+  });
+  const cartChange = body => withAccount(cartPath, { method: 'POST', body });
+  const add = change('ADD', product.id, 2);
+  const duplicateAdds = await Promise.all([cartChange(add), cartChange(add)]);
+  for (const result of duplicateAdds) {
+    assert.equal(result.status, 200);
+    assert.equal(result.data[0].count, 2);
+    assert.equal(result.data[0].product.name, product.name);
+  }
+  assert.equal((await cartChange({ ...add, change: 'REMOVE' })).status, 409);
+  assert.equal((await cartChange(change('DECREASE', product.id))).data[0].count, 1);
+  assert.equal((await cartChange(change('ADD', product.id, 2))).data[0].count, 3);
+  assert.equal((await cartChange(change('TOGGLE', product.id))).data[0].checked, false);
+  assert.equal((await cartChange(change('TOGGLE', product.id))).data[0].checked, true);
+  assert.deepEqual((await request(cartPath, { token: other })).data, []);
   const subtotal = Math.round(product.price * 100);
   const price = (subtotal < 15000 ? subtotal + 2999 : subtotal) / 100;
   const order = {
@@ -98,6 +116,8 @@ test('commerce enforces ownership, validates prices and stock, and records a ret
   assert.equal(retries[0].data.id, retries[1].data.id);
   assert.equal((await withAccount(orderPath, { method: 'POST', body: { ...order, installments: 2 } })).status, 409);
   assert.equal((await request('/products/322')).data.stock, product.stock - 1);
+  assert.equal((await withAccount(cartPath)).data[0].count, 2);
+  assert.deepEqual((await cartChange(change('REMOVE', product.id))).data, []);
   assert.deepEqual((await request(orderPath, { token: other })).data, []);
 
   assert.equal((await withAccount(`${addressPath}/${billing.data.id}`, { method: 'DELETE' })).status, 204);
