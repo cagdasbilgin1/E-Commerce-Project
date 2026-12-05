@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, User, ChevronDown } from 'lucide-react';
 import { logoutAccount } from '../store/actions/accountActions';
@@ -24,7 +24,6 @@ function AccountDropdown({ user }) {
 }
 
 const Header = () => {
-  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const categories = useSelector(state => state.product.categories);
   const user = useSelector(state => state.client.accountUser);
@@ -67,7 +66,7 @@ const Header = () => {
         <div className="flex items-center gap-3 text-sm text-[#23856D]">
           {user?.email ? <AccountDropdown user={user} /> : (
             <div className="flex items-center gap-1 font-semibold">
-              <User className="hidden size-4 lg:block" /><Link to={{ pathname: '/login', state: { from: location } }} onClick={closeMenus}>Login</Link>
+              <User className="hidden size-4 lg:block" /><Link to="/login" onClick={closeMenus}>Login</Link>
               <span>/</span><Link to="/signup" onClick={closeMenus}>Register</Link>
             </div>
           )}

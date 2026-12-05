@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import { Link, useHistory } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { loginAccount } from '../store/actions/accountActions';
 
 const LoginPage = () => {
   const dispatch = useDispatch();
   const history = useHistory();
-  const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [accountError, setAccountError] = useState('');
   const [verificationRequired, setVerificationRequired] = useState(false);
@@ -26,10 +25,7 @@ const LoginPage = () => {
     setAccountError('');
     setVerificationRequired(false);
     dispatch(loginAccount(credentials, Boolean(data.rememberMe)))
-      .then(() => {
-        const from = location.state?.from;
-        history.replace(from?.pathname?.startsWith('/') && !from.pathname.startsWith('//') && from.pathname !== '/login' ? from : '/');
-      })
+      .then(() => history.replace('/'))
       .catch(error => {
         setAccountError(error.response?.data?.message ?? 'Sign-in could not be completed.');
         setVerificationRequired(error.response?.status === 403);

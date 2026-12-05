@@ -57,9 +57,9 @@ function App() {
               const from = location.state?.from;
               return <Redirect to={['/checkout', '/orders', '/profile'].includes(from?.pathname) ? from : '/checkout'} />;
             }} />
-            <Route exact path={["/cart", "/checkout", "/orders"]} render={({ location, match }) => {
+            <Route exact path={["/cart", "/checkout", "/orders"]} render={({ match }) => {
               if (checkingAccount) return <p role="status" className="p-8">Checking your session…</p>;
-              if (!accountUser.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
+              if (!accountUser.email) return <Redirect to="/login" />;
               if (match.path === '/cart') return <ShoppingCartPage />;
               return (
                 <Suspense fallback={<p role="status" className="p-8">Loading…</p>}>
@@ -85,9 +85,9 @@ function App() {
             <Route path="/signup">
               <SignupPage />
             </Route>
-            <Route exact path="/profile" render={({ location }) => {
+            <Route exact path="/profile" render={() => {
               if (checkingAccount) return <p role="status" className="p-8">Checking your session…</p>;
-              if (!accountUser.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
+              if (!accountUser.email) return <Redirect to="/login" />;
               return <ProfilePage account={accountUser} />;
             }} />
             <Route exact path="/verify-email" component={EmailVerificationPage} />
