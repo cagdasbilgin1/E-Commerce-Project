@@ -1,341 +1,623 @@
 {
-	"info": {
-		"_postman_id": "e-commerce-api-123",
-		"name": "E-Commerce Project",
-		"description": "API collection for E-Commerce Project",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-	},
-	"item": [
-		{
-			"name": "Roles",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "https://workintech-fe-ecommerce.onrender.com/roles",
-					"protocol": "https",
-					"host": [
-						"workintech-fe-ecommerce",
-						"onrender",
-						"com"
-					],
-					"path": [
-						"roles"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Sign Up",
-			"request": {
-				"method": "POST",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"Password123!\",\n  \"role_id\": \"3\"\n}"
-				},
-				"url": {
-					"raw": "https://workintech-fe-ecommerce.onrender.com/signup",
-					"protocol": "https",
-					"host": [
-						"workintech-fe-ecommerce",
-						"onrender",
-						"com"
-					],
-					"path": [
-						"signup"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Login",
-			"request": {
-				"method": "POST",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n  \"email\": \"customer@commerce.com\",\n  \"password\": \"123456\"\n}"
-				},
-				"url": {
-					"raw": "https://workintech-fe-ecommerce.onrender.com/login",
-					"protocol": "https",
-					"host": [
-						"workintech-fe-ecommerce",
-						"onrender",
-						"com"
-					],
-					"path": [
-						"login"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Verify Token",
-			"request": {
-				"method": "GET",
-				"header": [
-					{
-						"key": "Authorization",
-						"value": "token_value_here"
-					}
-				],
-				"url": {
-					"raw": "https://workintech-fe-ecommerce.onrender.com/verify",
-					"protocol": "https",
-					"host": [
-						"workintech-fe-ecommerce",
-						"onrender",
-						"com"
-					],
-					"path": [
-						"verify"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Categories",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "https://workintech-fe-ecommerce.onrender.com/categories",
-					"protocol": "https",
-					"host": [
-						"workintech-fe-ecommerce",
-						"onrender",
-						"com"
-					],
-					"path": [
-						"categories"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Products",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "https://workintech-fe-ecommerce.onrender.com/products?category=2&filter=siyah&sort=price:desc&limit=25&offset=0",
-					"protocol": "https",
-					"host": [
-						"workintech-fe-ecommerce",
-						"onrender",
-						"com"
-					],
-					"path": [
-						"products"
-					],
-					"query": [
-						{
-							"key": "category",
-							"value": "2"
-						},
-						{
-							"key": "filter",
-							"value": "siyah"
-						},
-						{
-							"key": "sort",
-							"value": "price:desc"
-						},
-						{
-							"key": "limit",
-							"value": "25"
-						},
-						{
-							"key": "offset",
-							"value": "0"
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Product Detail",
-			"request": {
-				"method": "GET",
-				"url": "https://workintech-fe-ecommerce.onrender.com/products/322"
-			},
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"type": "text/javascript",
-						"exec": [
-							"pm.test('Successful response', () => pm.response.to.have.status(200));",
-							"pm.test('Product detail fields', () => {",
-							"  const product = pm.response.json();",
-							"  pm.expect(product.id).to.equal(322);",
-							"  ['name', 'description'].forEach(key => pm.expect(product[key]).to.be.a('string'));",
-							"  ['price', 'stock', 'category_id', 'store_id', 'rating', 'sell_count'].forEach(key => pm.expect(product[key]).to.be.a('number'));",
-							"  pm.expect(product.images[0].url).to.be.a('string');",
-							"});"
-						]
-					}
-				}
-			]
-		},
-		{
-			"name": "Complete Order",
-			"item": [
-				{
-					"name": "Order requires login",
-					"request": {
-						"method": "POST",
-						"url": "{{orderBaseUrl}}/order",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"address_id\": 1,\n  \"order_date\": \"{{$isoTimestamp}}\",\n  \"card_no\": 4242424242424242,\n  \"card_name\": \"Test Customer\",\n  \"card_expire_month\": 12,\n  \"card_expire_year\": 2035,\n  \"card_ccv\": 321,\n  \"price\": 1919,\n  \"products\": [\n    {\n      \"product_id\": 12,\n      \"count\": 1,\n      \"detail\": \"açık mavi - xl\"\n    },\n    {\n      \"product_id\": 13,\n      \"count\": 2,\n      \"detail\": \"siyah - lg\"\n    }\n  ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('Login required', () => pm.response.to.have.status(401));"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "Create order",
-					"request": {
-						"method": "POST",
-						"url": "{{orderBaseUrl}}/order",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "{{orderToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"address_id\": 1,\n  \"order_date\": \"{{$isoTimestamp}}\",\n  \"card_no\": 4242424242424242,\n  \"card_name\": \"Test Customer\",\n  \"card_expire_month\": 12,\n  \"card_expire_year\": 2035,\n  \"card_ccv\": 321,\n  \"price\": 1919,\n  \"products\": [\n    {\n      \"product_id\": 12,\n      \"count\": 1,\n      \"detail\": \"açık mavi - xl\"\n    },\n    {\n      \"product_id\": 13,\n      \"count\": 2,\n      \"detail\": \"siyah - lg\"\n    }\n  ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('Order accepted', () => pm.expect(pm.response.code).to.be.within(200, 299));"
-								]
-							}
-						}
-					]
-				}
-			]
-		},
-		{
-			"name": "Previous Orders",
-			"item": [
-				{
-					"name": "Order history requires login",
-					"request": {
-						"method": "GET",
-						"url": "{{orderBaseUrl}}/order",
-						"header": []
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('Login required', () => pm.response.to.have.status(401));"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "List previous orders",
-					"request": {
-						"method": "GET",
-						"url": "{{orderBaseUrl}}/order",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "{{orderToken}}"
-							}
-						]
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('History retrieved', () => pm.expect(pm.response.code).to.be.within(200, 299));",
-									"pm.test('Order list', () => {",
-									"  const orders = pm.response.json();",
-									"  pm.expect(orders).to.be.an('array');",
-									"  orders.forEach(order => {",
-									"    pm.expect(order).to.include.all.keys('id', 'order_date', 'price', 'products');",
-									"    pm.expect(order.products).to.be.an('array');",
-									"  });",
-									"});"
-								]
-							}
-						}
-					]
-				}
-			]
-		}
-	],
-	"variable": [
-		{
-			"key": "orderBaseUrl",
-			"value": "https://workintech-fe-ecommerce.onrender.com"
-		},
-		{
-			"key": "orderToken",
-			"value": ""
-		}
-	]
+  "info": {
+    "_postman_id": "e-commerce-api-123",
+    "name": "Bandage Spring Boot API",
+    "description": "API collection for E-Commerce Project",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Roles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/roles"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/signup",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Test Customer\",\n  \"role_id\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"accountToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Session",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/session",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?category=3&filter=ceket&sort=price:desc&limit=25&offset=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/322"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Successful response', () => pm.response.to.have.status(200));",
+                  "pm.test('Product detail fields', () => {",
+                  "  const product = pm.response.json();",
+                  "  pm.expect(product.id).to.equal(322);",
+                  "  ['name', 'description'].forEach(key => pm.expect(product[key]).to.be.a('string'));",
+                  "  ['price', 'stock', 'category_id', 'store_id', 'rating', 'sell_count'].forEach(key => pm.expect(product[key]).to.be.a('number'));",
+                  "  pm.expect(product.images[0].url).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Addresses",
+      "item": [
+        {
+          "name": "List addresses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commerce/user/address",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create address",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/commerce/user/address",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Home\",\n  \"name\": \"Test\",\n  \"surname\": \"Customer\",\n  \"phone\": \"5551234567\",\n  \"city\": \"istanbul\",\n  \"district\": \"Kadıköy\",\n  \"neighborhood\": \"Test neighborhood\\nTest street 12\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"addressId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update address",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/commerce/user/address",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Home\",\n  \"name\": \"Test\",\n  \"surname\": \"Customer\",\n  \"phone\": \"5551234567\",\n  \"city\": \"istanbul\",\n  \"district\": \"Kadıköy\",\n  \"neighborhood\": \"Test neighborhood\\nTest street 12\",\n  \"id\": {{addressId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Test cards",
+      "item": [
+        {
+          "name": "List test cards",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commerce/user/card",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save test card",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/commerce/user/card",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_no\": \"4242424242424242\",\n  \"expire_month\": 12,\n  \"expire_year\": 2040,\n  \"name_on_card\": \"Test Customer\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"cardId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update test card",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/commerce/user/card",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_no\": \"4242424242424242\",\n  \"expire_month\": 12,\n  \"expire_year\": 2040,\n  \"name_on_card\": \"Test Customer\",\n  \"id\": {{cardId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "History requires login",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commerce/order"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/commerce/order",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_key\": \"{{$guid}}\",\n  \"address_id\": {{addressId}},\n  \"billing_address_id\": {{addressId}},\n  \"card_id\": {{cardId}},\n  \"installments\": 3,\n  \"price\": 461.99,\n  \"products\": [\n    {\n      \"product_id\": 322,\n      \"count\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Previous orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commerce/order",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete address",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/commerce/user/address/{{addressId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete test card",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/commerce/user/card/{{cardId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accountToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Optional email verification",
+      "item": [
+        {
+          "name": "Resend email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/resend",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/activate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{activationToken}}\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "email",
+      "value": "bandage.qa@example.invalid"
+    },
+    {
+      "key": "password",
+      "value": "abcde"
+    },
+    {
+      "key": "accountToken",
+      "value": ""
+    },
+    {
+      "key": "activationToken",
+      "value": ""
+    },
+    {
+      "key": "addressId",
+      "value": ""
+    },
+    {
+      "key": "cardId",
+      "value": ""
+    }
+  ]
 }

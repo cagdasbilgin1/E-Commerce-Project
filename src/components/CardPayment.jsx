@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector, useStore } from 'react-redux';
-import { axiosInstance } from '../api/axiosInstance';
-import { expireSession } from '../store/actions/clientActions';
+import { commerceApi } from '../api/accountApi';
+import { expireAccount } from '../store/actions/accountActions';
 import { setPayment } from '../store/actions/shoppingCartActions';
 import { currency, orderTotals } from '../store/cartTotals';
-import { hasDemoInstallments, isExpired, installmentCounts } from '../store/cardPayment';
+import { isExpired, installmentCounts } from '../store/cardPayment';
 import PlaceOrderForm from './PlaceOrderForm';
 import CardForm from './CardForm';
 
 const endpoint = '/user/card';
-const lastFour = card => String(card.card_no).slice(-4);
 const usable = card => !isExpired(card.expire_month, card.expire_year);
 
 function paymentAmount(cents, count) {
@@ -36,7 +35,7 @@ export default function CardPayment() {
 
   useEffect(() => {
     const controller = new AbortController();
-    axiosInstance.get(endpoint, { signal: controller.signal }).then(({ data }) => {
+    commerceApi.get(endpoint, { signal: controller.signal }).then(({ data }) => {
       if (controller.signal.aborted) return;
       const previous = store.getState().shoppingCart.payment;
       const available = data.filter(usable);
@@ -49,7 +48,7 @@ export default function CardPayment() {
       setCards(data);
     }).catch(err => {
       if (controller.signal.aborted) return;
-      if (err.response?.status === 401) dispatch(expireSession());
+      if (err.response?.status === 401) dispatch(expireAccount(err));
       else {
         setError('Could not load saved cards.');
         setFailed(true);
@@ -74,8 +73,8 @@ export default function CardPayment() {
       setEditor(null);
       reload();
     } catch (err) {
-      if (err.response?.status === 401) dispatch(expireSession());
-      else setError('Could not save the change. Please try again.');
+      if (err.response?.status === 401) dispatch(expireAccount(err));
+      else setError(err.response?.data?.message ?? 'Could not save the change. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -83,15 +82,15 @@ export default function CardPayment() {
 
   const selected = cards.find(card => card.id === payment.cardId);
   const counts = selected ? installmentCounts(selected) : [];
-  const demo = selected && hasDemoInstallments(selected);
   return (
     <div className="mt-5 border-t border-gray-200 pt-4">
+      <p className="mb-3 text-sm text-gray-600">Demo checkout. Use the test card below to place an order without a charge.</p>
       {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
       {loading ? <p role="status">Loading cards…</p> : failed ? (
         <button type="button" className="underline" onClick={reload}>Reload cards</button>
       ) : editor ? (
         <CardForm card={editor.card} busy={busy} onCancel={() => { setError(''); setEditor(null); }}
-          onSave={payload => change(() => editor.card ? axiosInstance.put(endpoint, payload) : axiosInstance.post(endpoint, payload), !editor.card)} />
+          onSave={payload => change(() => editor.card ? commerceApi.put(endpoint, payload) : commerceApi.post(endpoint, payload), !editor.card)} />
       ) : (
         <>
           <fieldset disabled={busy || submitting}>
@@ -103,15 +102,15 @@ export default function CardPayment() {
                   <label className="flex items-center gap-2 font-semibold">
                     <input type="radio" name="saved-card" checked={payment.cardId === card.id} disabled={!usable(card)}
                       onChange={() => dispatch(setPayment({ cardId: card.id, installments: 1 }))} />
-                    •••• {lastFour(card)}
+                    •••• {card.last_four}
                   </label>
                   <p className="mt-2 text-sm">{card.name_on_card}</p>
                   <p className="text-sm text-gray-600">{card.expire_month}/{card.expire_year}{!usable(card) && ' · Expired'}</p>
                   <div className="mt-3 flex gap-4 text-sm underline">
                     <button type="button" onClick={() => { setError(''); setEditor({ card }); }}>Edit</button>
                     <button type="button" onClick={() => {
-                      if (window.confirm(`Delete card ending in ${lastFour(card)}?`)) {
-                        change(() => axiosInstance.delete(`${endpoint}/${encodeURIComponent(card.id)}`));
+                      if (window.confirm(`Delete card ending in ${card.last_four}?`)) {
+                        change(() => commerceApi.delete(`${endpoint}/${encodeURIComponent(card.id)}`));
                       }
                     }}>Delete</button>
                   </div>
@@ -123,20 +122,16 @@ export default function CardPayment() {
           </fieldset>
           {selected && <fieldset disabled={busy || submitting} className="mt-6">
             <legend className="font-bold">Payment options</legend>
-            {counts.length > 1 && <p className="mt-2 text-sm text-gray-600">
-              {demo ? 'Demo installments for this test card. ' : ''}
-              The installment schedule is a preview. Workintech records the full order total.
-            </p>}
             {counts.map(count => (
               <label key={count} className="flex items-center gap-2 border-b border-gray-200 py-3 text-sm">
                 <input type="radio" name="installments" checked={payment.installments === count}
                   onChange={() => dispatch(setPayment({ cardId: selected.id, installments: count }))} />
-                <span>{count === 1 ? 'Single payment' : `${count} installments${demo ? ' (demo)' : ''}`}</span>
+                <span>{count === 1 ? 'Single payment' : `${count} installments`}</span>
                 <span className="ml-auto text-right tabular-nums">{paymentAmount(grandTotal, count)}</span>
               </label>
             ))}
           </fieldset>}
-          {selected && <PlaceOrderForm key={selected.id} card={selected} busy={submitting || busy} />}
+          {selected && <PlaceOrderForm key={selected.id} busy={submitting || busy} />}
         </>
       )}
     </div>

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { verifyAccount } from '../store/actions/accountActions';
 import { accountApi } from '../api/accountApi';
 
 export default function EmailVerificationPage() {
+  const dispatch = useDispatch();
   const location = useLocation();
   const history = useHistory();
   const token = location.hash.slice(1);
@@ -20,6 +23,7 @@ export default function EmailVerificationPage() {
     try {
       await accountApi.post(activation ? '/activate' : '/resend', activation ? { token } : { email });
       if (activation) {
+        dispatch(verifyAccount());
         history.replace('/verify-email');
         setVerified(true);
         setMessage('Email verified. You can now sign in.');

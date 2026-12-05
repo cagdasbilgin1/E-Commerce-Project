@@ -21,6 +21,9 @@ test('categories use the Workintech response shape', async () => {
     assert.equal(typeof category.id, 'number');
     assert.equal(typeof category.rating, 'number');
   }
+  const image = await fetch(base + categories[0].img, { signal: AbortSignal.timeout(5000) });
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get('content-type'), 'image/jpeg');
 });
 
 test('products support combined filters, sorting and pagination', async () => {

@@ -16,7 +16,7 @@ export default function AboutPage() {
       <section className="mt-12 grid gap-4 md:grid-cols-2">
         <h2 className="text-2xl font-bold">Inside the project</h2>
         <div className="max-w-lg leading-relaxed text-gray-700">
-          <p>The store uses the Workintech catalog and a demonstration checkout. Orders are saved to your account. Use test card details when trying checkout.</p>
+          <p>The store uses a PostgreSQL catalog and a demonstration checkout. Orders are saved to your account. Use test card details when trying checkout.</p>
         </div>
       </section>
       <section className="mt-12 border-t border-gray-200 pt-10">

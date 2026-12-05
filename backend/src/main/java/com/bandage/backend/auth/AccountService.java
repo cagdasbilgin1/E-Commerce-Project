@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
-class AccountService {
+public class AccountService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Pbkdf2PasswordEncoder passwords = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     private final String unmatchedPassword = passwords.encode(randomToken());
@@ -89,6 +89,7 @@ class AccountService {
         var account = jdbc.sql("""
                 SELECT id, email, name, role_id, password_hash,
                     (NOT activation_required OR verified_at IS NOT NULL) AS can_sign_in,
+                    (verified_at IS NOT NULL) AS email_verified,
                     COALESCE(failed_logins >= 8 AND
                         login_window_started_at > CURRENT_TIMESTAMP - interval '5 minutes', false) AS throttled
                 FROM accounts WHERE email = :email FOR UPDATE
@@ -114,7 +115,7 @@ class AccountService {
                 VALUES (:digest, :id, CURRENT_TIMESTAMP + make_interval(hours => :hours))
                 """).param("digest", digest(token)).param("id", user.id())
                 .param("hours", Boolean.TRUE.equals(input.rememberMe()) ? 24 * 14 : 12).update();
-        return new Session(token, new User(user.id(), user.email(), user.name(), user.roleId()));
+        return new Session(token, new User(user.id(), user.email(), user.name(), user.roleId(), user.emailVerified()));
     }
 
     private void recordFailedLogin(long id) {
@@ -132,12 +133,16 @@ class AccountService {
 
     public User user(String authorization) {
         return jdbc.sql("""
-                SELECT a.id, a.email, a.name, a.role_id FROM accounts a
+                SELECT a.id, a.email, a.name, a.role_id, (a.verified_at IS NOT NULL) AS email_verified FROM accounts a
                 JOIN account_sessions s ON s.account_id = a.id
                 WHERE s.digest = :digest AND s.expires_at > CURRENT_TIMESTAMP
                     AND (NOT a.activation_required OR a.verified_at IS NOT NULL)
                 """).param("digest", sessionDigest(authorization)).query(User.class).optional()
                 .orElseThrow(AccountService::unauthorized);
+    }
+
+    public long accountId(String authorization) {
+        return user(authorization).id();
     }
 
     public void logout(String authorization) {
@@ -174,7 +179,7 @@ class AccountService {
     }
 
     record LoginAccount(long id, String email, String name, int roleId, String passwordHash,
-                        boolean canSignIn, boolean throttled) {}
-    record User(long id, String email, String name, int roleId) {}
+                        boolean canSignIn, boolean emailVerified, boolean throttled) {}
+    record User(long id, String email, String name, int roleId, boolean emailVerified) {}
     record Session(String token, User user) {}
 }

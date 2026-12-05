@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { axiosInstance } from '../api/axiosInstance';
-import { expireSession } from '../store/actions/clientActions';
+import { commerceApi } from '../api/accountApi';
+import { expireAccount } from '../store/actions/accountActions';
 import { currency } from '../store/cartTotals';
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
@@ -15,26 +15,30 @@ function formatDate(value) {
 
 function OrderDetails({ order }) {
   const products = order.products ?? [];
-  if (!products.length) return <p className="p-4">No item details available.</p>;
   return (
-    <table aria-label={`Items in order ${order.id}`} className="w-full text-left text-sm">
-      <thead className="text-gray-600"><tr>
-        <th scope="col" className={cell}>Product</th>
-        <th scope="col" className={cell}>Details</th>
-        <th scope="col" className={cell}>Quantity</th>
-      </tr></thead>
-      <tbody>{products.map((item, index) => {
-        const product = item.product ?? item;
-        const id = item.product_id ?? product.id;
-        return (
-          <tr key={`${id}-${index}`} className="border-t border-gray-200">
-            <th scope="row" className={cell}>{product.name || (id != null ? `Product #${id}` : 'Product')}</th>
-            <td className={cell}>{item.detail || product.description || '—'}</td>
-            <td className={cell}>{item.count ?? '—'}</td>
+    <div>
+      <dl className="grid gap-2 p-3 text-sm sm:grid-cols-3">
+        <div><dt className="font-semibold">Shipping address</dt><dd>{order.shipping_address?.title}</dd></div>
+        <div><dt className="font-semibold">Billing address</dt><dd>{order.billing_address?.title}</dd></div>
+        <div><dt className="font-semibold">Demo payment</dt><dd>
+          •••• {order.card_last_four} · {order.installments === 1 ? 'Single payment' : `${order.installments} installments`}
+        </dd></div>
+      </dl>
+      <table aria-label={`Items in order ${order.id}`} className="w-full text-left text-sm">
+        <thead className="text-gray-600"><tr>
+          <th scope="col" className={cell}>Product</th>
+          <th scope="col" className={cell}>Details</th>
+          <th scope="col" className={cell}>Quantity</th>
+        </tr></thead>
+        <tbody>{products.map(item => (
+          <tr key={item.product_id} className="border-t border-gray-200">
+            <th scope="row" className={cell}>{item.name}</th>
+            <td className={cell}>{item.detail || '—'}</td>
+            <td className={cell}>{item.count}</td>
           </tr>
-        );
-      })}</tbody>
-    </table>
+        ))}</tbody>
+      </table>
+    </div>
   );
 }
 
@@ -47,13 +51,13 @@ export default function PreviousOrdersPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    axiosInstance.get('/order', { signal: controller.signal }).then(({ data }) => {
+    commerceApi.get('/order', { signal: controller.signal }).then(({ data }) => {
       if (controller.signal.aborted) return;
       if (!Array.isArray(data)) throw new Error('Invalid order list');
       setOrders([...data].sort((a, b) => Date.parse(b.order_date) - Date.parse(a.order_date)));
     }).catch(err => {
       if (controller.signal.aborted) return;
-      if (err.response?.status === 401) dispatch(expireSession());
+      if (err.response?.status === 401) dispatch(expireAccount(err));
       else setFailed(true);
     });
     return () => controller.abort();

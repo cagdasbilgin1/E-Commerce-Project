@@ -3,18 +3,15 @@ import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
-import { loginUser } from '../store/actions/clientActions';
 import { loginAccount } from '../store/actions/accountActions';
-import { springAccounts } from '../api/accountApi';
 
-const LoginPage = ({ workintech = false }) => {
+const LoginPage = () => {
   const dispatch = useDispatch();
   const history = useHistory();
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [accountError, setAccountError] = useState('');
   const [verificationRequired, setVerificationRequired] = useState(false);
-  const useSpring = springAccounts && !workintech;
 
   const { register, handleSubmit, formState: { errors } } = useForm();
 
@@ -28,18 +25,14 @@ const LoginPage = ({ workintech = false }) => {
 
     setAccountError('');
     setVerificationRequired(false);
-    const signIn = useSpring
-      ? dispatch(loginAccount(credentials, Boolean(data.rememberMe))).then(() => {
+    dispatch(loginAccount(credentials, Boolean(data.rememberMe)))
+      .then(() => {
         const from = location.state?.from;
         history.replace(from?.pathname?.startsWith('/') && !from.pathname.startsWith('//') && from.pathname !== '/login' ? from : '/');
       })
-      : dispatch(loginUser(credentials, data.rememberMe, history));
-    signIn
       .catch(error => {
-        if (useSpring) {
-          setAccountError(error.response?.data?.message ?? 'Sign-in could not be completed.');
-          setVerificationRequired(error.response?.status === 403);
-        }
+        setAccountError(error.response?.data?.message ?? 'Sign-in could not be completed.');
+        setVerificationRequired(error.response?.status === 403);
       })
       .finally(() => {
         setIsLoading(false);
@@ -49,8 +42,7 @@ const LoginPage = ({ workintech = false }) => {
   return (
     <div className="w-full flex flex-col items-center py-12 px-6 bg-[#FAFAFA] min-h-[60vh] justify-center">
       <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-sm border border-[#E8E8E8]">
-        <h2 className="text-2xl font-bold text-[#252B42] text-center mb-8">{workintech ? 'Workintech login' : 'Login'}</h2>
-        {workintech && <p className="mb-4 text-sm">Use your existing Workintech account for checkout and previous orders.</p>}
+        <h2 className="text-2xl font-bold text-[#252B42] text-center mb-8">Login</h2>
         {accountError && <p role="alert" className="mb-4 text-red-700">{accountError}</p>}
         
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -97,10 +89,7 @@ const LoginPage = ({ workintech = false }) => {
             {isLoading ? "Logging in..." : "Login"}
           </button>
         </form>
-        {useSpring && <div className="mt-4 grid gap-2 text-sm underline">
-          {verificationRequired && <Link to="/verify-email">Resend verification email</Link>}
-          <Link to={{ pathname: '/workintech-login', state: location.state }}>Sign in with Workintech for orders</Link>
-        </div>}
+        {verificationRequired && <Link className="mt-4 inline-block text-sm underline" to="/verify-email">Resend verification email</Link>}
       </div>
     </div>
   );

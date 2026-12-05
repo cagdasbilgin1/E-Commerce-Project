@@ -72,7 +72,7 @@ const ShopPage = () => {
                 className="relative overflow-hidden group rounded aspect-square flex items-center justify-center cursor-pointer"
               >
                 <img 
-                  src={cat.img} 
+                  src={cat.img.startsWith('/catalog/categories/') ? `/api${cat.img}` : cat.img}
                   alt={cat.title} 
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                 />

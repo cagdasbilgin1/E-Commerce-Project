@@ -1,27 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, useHistory } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
-import { accountApi, springAccounts } from '../api/accountApi';
-import { axiosInstance } from '../api/axiosInstance';
+import { accountApi } from '../api/accountApi';
 import { Loader2 } from 'lucide-react';
 import { fetchRoles } from '../store/actions/clientActions';
 
-const SignupPage = ({ workintech = false, email = '' }) => {
+// Spring Boot accepts these public role IDs even when the role list is unavailable.
+const signupRoles = [
+  { id: 2, name: 'Mağaza', code: 'store' },
+  { id: 3, name: 'Müşteri', code: 'customer' },
+];
+
+const SignupPage = () => {
   const dispatch = useDispatch();
-  const roles = useSelector(state => workintech ? state.client.workintechRoles : state.client.roles);
+  const loadedRoles = useSelector(state => state.client.roles);
+  const roles = loadedRoles.length ? loadedRoles : signupRoles;
   
   const history = useHistory();
   const [isLoading, setIsLoading] = useState(false);
-  const [rolesFailed, setRolesFailed] = useState(false);
-  const [rolesAttempt, setRolesAttempt] = useState(0);
-  const rolesReady = roles.length > 0;
 
   const { register, handleSubmit, control, setValue, formState: { errors } } = useForm({
     defaultValues: {
       role_id: "",
-      email,
+      email: "",
     }
   });
 
@@ -30,11 +33,11 @@ const SignupPage = ({ workintech = false, email = '' }) => {
 
   useEffect(() => {
     const request = new AbortController();
-    dispatch(fetchRoles(request.signal, workintech)).catch(() => {
-      if (!request.signal.aborted) setRolesFailed(true);
+    dispatch(fetchRoles(request.signal)).catch(() => {
+      // Keep the built-in roles available while the signup API is waking up.
     });
     return () => request.abort();
-  }, [dispatch, rolesAttempt, workintech]);
+  }, [dispatch]);
 
   // Set default role once roles are populated
   useEffect(() => {
@@ -66,25 +69,14 @@ const SignupPage = ({ workintech = false, email = '' }) => {
       };
     }
 
-    const useSpring = springAccounts && !workintech;
-    const api = useSpring ? accountApi : axiosInstance;
-    api.post('/signup', payload, { timeout: 75000 })
+    accountApi.post('/signup', payload)
       .then(({ data }) => {
-        if (useSpring) {
-          if (data?.verificationRequired === false) {
-            toast.success('You can now sign in with your Bandage account.');
-            history.replace('/login');
-          } else {
-            history.replace('/verify-email', { email: payload.email, registered: true });
-          }
-          return;
+        if (data?.verificationRequired === false) {
+          toast.success('You can now sign in with your Bandage account.');
+          history.replace('/login');
+        } else {
+          history.replace('/verify-email', { email: payload.email, registered: true });
         }
-        if (workintech) {
-          history.replace('/profile', { workintechSignupRequested: true });
-          return;
-        }
-        toast.success("You need to click link in email to activate your account!");
-        history.goBack();
       })
       .catch(err => {
         const timeout = err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT';
@@ -103,11 +95,8 @@ const SignupPage = ({ workintech = false, email = '' }) => {
   return (
     <div className="w-full flex flex-col items-center py-12 px-6 bg-[#FAFAFA] min-h-screen">
       <div className="w-full max-w-lg bg-white p-8 rounded-lg shadow-sm border border-[#E8E8E8]">
-        <h2 className="text-2xl font-bold text-[#252B42] text-center mb-8">{workintech ? 'Workintech sign up' : 'Sign Up'}</h2>
-        {workintech && <p className="mb-4 text-sm">
-          This creates a separate Workintech account and asks Workintech to send an activation email.
-        </p>}
-        
+        <h2 className="text-2xl font-bold text-[#252B42] text-center mb-8">Sign Up</h2>
+
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           
           {/* Name */}
@@ -173,27 +162,13 @@ const SignupPage = ({ workintech = false, email = '' }) => {
             <select 
               id="signup-role"
               className="border border-[#E8E8E8] rounded p-3 outline-none focus:border-[#23A6F0] bg-white"
-              disabled={!rolesReady}
               {...register("role_id", { required: "Role is required" })}
             >
-              <option value="" disabled>
-                {rolesReady ? 'Select a role' : rolesFailed ? 'Roles unavailable' : 'Loading roles…'}
-              </option>
+              <option value="" disabled>Select a role</option>
               {roles.map(role => (
                 <option key={role.id} value={role.id}>{role.name}</option>
               ))}
             </select>
-            {rolesFailed && !rolesReady && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <p role="alert" className="text-red-600">Could not load signup roles.</p>
-                <button type="button" className="font-semibold text-[#176951] underline" onClick={() => {
-                  setRolesFailed(false);
-                  setRolesAttempt(attempt => attempt + 1);
-                }}>
-                  Retry
-                </button>
-              </div>
-            )}
             {errors.role_id && <span className="text-red-500 text-xs font-semibold">{errors.role_id.message}</span>}
           </div>
 
@@ -259,13 +234,12 @@ const SignupPage = ({ workintech = false, email = '' }) => {
 
           <button 
             type="submit" 
-            disabled={isLoading || !rolesReady}
+            disabled={isLoading}
             className="mt-4 bg-[#23A6F0] text-white px-6 py-4 font-bold rounded hover:bg-blue-500 transition disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading && <Loader2 className="w-5 h-5 animate-spin" />}
-            {isLoading ? "Submitting..." : workintech ? 'Create Workintech account and request email' : "Sign Up"}
+            {isLoading ? "Submitting..." : "Sign Up"}
           </button>
-          {workintech && <Link to="/profile" className="text-sm underline">Back to profile</Link>}
         </form>
       </div>
     </div>

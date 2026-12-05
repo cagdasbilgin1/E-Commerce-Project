@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 import AddressForm from '../components/AddressForm';
 import CardPayment from '../components/CardPayment';
 import OrderSummary from '../components/OrderSummary';
-import { axiosInstance } from '../api/axiosInstance';
-import { expireSession } from '../store/actions/clientActions';
+import { commerceApi } from '../api/accountApi';
+import { expireAccount } from '../store/actions/accountActions';
 import { setAddress } from '../store/actions/shoppingCartActions';
 
 const endpoint = '/user/address';
@@ -29,7 +29,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    axiosInstance.get(endpoint, { signal: controller.signal })
+    commerceApi.get(endpoint, { signal: controller.signal })
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         setAddresses(data);
@@ -43,7 +43,7 @@ export default function CheckoutPage() {
       })
       .catch(err => {
         if (controller.signal.aborted) return;
-        if (err.response?.status === 401) dispatch(expireSession());
+        if (err.response?.status === 401) dispatch(expireAccount(err));
         else {
           setAddresses([]);
           setError('Could not load saved addresses.');
@@ -73,8 +73,8 @@ export default function CheckoutPage() {
       setEditor(null);
       reload();
     } catch (err) {
-      if (err.response?.status === 401) dispatch(expireSession());
-      else setError('Could not save the change. Please try again.');
+      if (err.response?.status === 401) dispatch(expireAccount(err));
+      else setError(err.response?.data?.message ?? 'Could not save the change. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -133,7 +133,7 @@ export default function CheckoutPage() {
                           <button type="button" onClick={() => setEditor({ role, address: item })}>Edit</button>
                           <button type="button" onClick={() => {
                             if (window.confirm(`Delete ${item.title} from your saved addresses?`)) {
-                              mutate(() => axiosInstance.delete(`${endpoint}/${encodeURIComponent(item.id)}`));
+                              mutate(() => commerceApi.delete(`${endpoint}/${encodeURIComponent(item.id)}`));
                             }
                           }}>Delete</button>
                         </div>
@@ -143,7 +143,7 @@ export default function CheckoutPage() {
                 </fieldset>
               ))}
               {editor && <AddressForm address={editor.address} busy={busy} onCancel={() => { setEditor(null); setError(''); }}
-                onSave={payload => mutate(() => editor.address ? axiosInstance.put(endpoint, payload) : axiosInstance.post(endpoint, payload), editor.address ? null : editor.role)} />}
+                onSave={payload => mutate(() => editor.address ? commerceApi.put(endpoint, payload) : commerceApi.post(endpoint, payload), editor.address ? null : editor.role)} />}
             </>
           )}
         </div>

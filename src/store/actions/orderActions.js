@@ -1,48 +1,43 @@
-import { axiosInstance } from '../../api/axiosInstance';
+import { commerceApi } from '../../api/accountApi';
 import { orderTotals } from '../cartTotals';
-import { isExpired } from '../cardPayment';
-import { expireSession } from './clientActions';
+import { expireAccount } from './accountActions';
 import { ORDER_STARTED, ORDER_FAILED, ORDER_COMPLETED } from './shoppingCartActions';
 
-export const placeOrder = (card, cardNumber, ccv) => async (dispatch, getState) => {
+export const placeOrder = attempt => async (dispatch, getState) => {
   const { cart, address, payment, submittingOrder } = getState().shoppingCart;
   if (submittingOrder) return false;
 
-  const products = cart.filter(item => item.checked).map(({ product, count, detail }) => ({
-    product_id: product.id,
-    count,
-    detail: detail ?? product.detail ?? product.description ?? product.name ?? '',
-  }));
-
-  if (!products.length || !address.shippingId || !address.billingId || payment.cardId !== card.id) {
-    throw new Error('Select products, an address and a card before placing your order.');
-  }
-  if (!/^[1-9]\d{12,18}$/.test(cardNumber) || !/^\d{3,4}$/.test(ccv) || isExpired(card.expire_month, card.expire_year)) {
-    throw new Error('Check the card number, expiry date and security code.');
+  const selected = cart.filter(item => item.checked);
+  if (!selected.length || !address.shippingId || !address.billingId || !payment.cardId) {
+    throw new Error('Select products, an address and a test card before placing your order.');
   }
 
   const payload = {
     address_id: address.shippingId,
-    order_date: new Date().toISOString(),
-    card_no: cardNumber,
-    card_name: card.name_on_card,
-    card_expire_month: Number(card.expire_month),
-    card_expire_year: Number(card.expire_year),
-    card_ccv: Number(ccv),
+    billing_address_id: address.billingId,
+    card_id: payment.cardId,
+    installments: payment.installments,
     price: orderTotals(cart).grandTotalCents / 100,
-    products,
+    products: selected.map(({ product, count, detail }) => ({
+      product_id: product.id, count, ...(detail ? { detail } : {}),
+    })),
   };
-  // Emit the API's numeric card_no without rounding 16–19 digit identifiers in JavaScript.
-  const body = JSON.stringify(payload).replace(/"card_no":"(\d+)"/, '"card_no":$1');
+
+  const signature = JSON.stringify(payload);
+  if (attempt.current?.signature !== signature) {
+    attempt.current = { signature, key: crypto.randomUUID() };
+  }
+
   dispatch({ type: ORDER_STARTED });
   try {
-    await axiosInstance.post('/order', body, { headers: { 'Content-Type': 'application/json' } });
+    await commerceApi.post('/order', { ...payload, request_key: attempt.current.key });
   } catch (err) {
     dispatch({ type: ORDER_FAILED });
-    if (err.response?.status === 401) dispatch(expireSession());
-    throw new Error(err.response ? 'Your order was not accepted. Please check your details.' :
-      'We could not confirm your order. Check its status before trying again.');
+    if (err.response?.status === 401) dispatch(expireAccount(err));
+    throw new Error(err.response?.data?.message ?? (err.response
+      ? 'Your order was not accepted. Check your details.'
+      : 'We could not confirm your order. You can retry this checkout.'));
   }
-  dispatch({ type: ORDER_COMPLETED, payload: cart.map(({ product, count }) => ({ id: product.id, count })) });
+  dispatch({ type: ORDER_COMPLETED, payload: selected.map(({ product, count }) => ({ id: product.id, count })) });
   return true;
 };

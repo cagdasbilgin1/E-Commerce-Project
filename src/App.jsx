@@ -17,9 +17,7 @@ import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
 import EmailVerificationPage from './pages/EmailVerificationPage';
 import ProfilePage from './pages/ProfilePage';
-import { springAccounts } from './api/accountApi';
 import { verifyAccount } from './store/actions/accountActions';
-import { verifyToken } from './store/actions/clientActions';
 import { fetchCategories } from './store/actions/productActions';
 
 const PreviousOrdersPage = lazy(() => import('./pages/PreviousOrdersPage'));
@@ -28,16 +26,11 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 function App() {
   const dispatch = useDispatch();
 
-  const user = useSelector(state => state.client.user);
   const accountUser = useSelector(state => state.client.accountUser);
-  const [checkingSession, setCheckingSession] = useState(true);
-  const [checkingAccount, setCheckingAccount] = useState(springAccounts);
+  const [checkingAccount, setCheckingAccount] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    dispatch(verifyToken(controller.signal)).finally(() => {
-      if (!controller.signal.aborted) setCheckingSession(false);
-    });
     dispatch(verifyAccount(controller.signal)).finally(() => {
       if (!controller.signal.aborted) setCheckingAccount(false);
     });
@@ -61,12 +54,16 @@ function App() {
               <ProductDetailPage />
             </Route>
             <Route exact path="/cart" component={ShoppingCartPage} />
+            <Route exact path="/workintech-login" render={({ location }) => {
+              const from = location.state?.from;
+              return <Redirect to={['/checkout', '/orders', '/profile'].includes(from?.pathname) ? from : '/checkout'} />;
+            }} />
             <Route exact path={["/checkout", "/orders"]} render={({ location, match }) => {
-              if (checkingSession) return <p role="status" className="p-8">Checking your session…</p>;
-              if (!user.email) return <Redirect to={{ pathname: springAccounts ? '/workintech-login' : '/login', state: { from: location } }} />;
+              if (checkingAccount) return <p role="status" className="p-8">Checking your session…</p>;
+              if (!accountUser.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
               return (
                 <Suspense fallback={<p role="status" className="p-8">Loading…</p>}>
-                  {match.path === '/orders' ? <PreviousOrdersPage key={user.email} /> : <CheckoutPage />}
+                  {match.path === '/orders' ? <PreviousOrdersPage key={accountUser.id} /> : <CheckoutPage key={accountUser.id} />}
                 </Suspense>
               );
             }} />
@@ -88,16 +85,12 @@ function App() {
             <Route path="/signup">
               <SignupPage />
             </Route>
-            {springAccounts && <Route exact path="/workintech-login" render={() => <LoginPage workintech />} />}
-            {springAccounts && <Route exact path={['/profile', '/profile/workintech-signup']} render={({ location }) => {
-              const account = accountUser.email ? accountUser : user;
-              if (!account.email && (checkingAccount || checkingSession)) return <p role="status" className="p-8">Checking your session…</p>;
-              if (!account.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
-              return location.pathname === '/profile'
-                ? <ProfilePage account={account} workintechAccount={user} />
-                : <SignupPage workintech email={account.email} />;
-            }} />}
-            {springAccounts && <Route exact path="/verify-email" component={EmailVerificationPage} />}
+            <Route exact path="/profile" render={({ location }) => {
+              if (checkingAccount) return <p role="status" className="p-8">Checking your session…</p>;
+              if (!accountUser.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
+              return <ProfilePage account={accountUser} />;
+            }} />
+            <Route exact path="/verify-email" component={EmailVerificationPage} />
             <Route path="/login">
               <LoginPage />
             </Route>
