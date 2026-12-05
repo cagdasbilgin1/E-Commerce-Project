@@ -53,14 +53,14 @@ function App() {
             <Route exact path={["/shop/:gender/:categoryName/:categoryId/:productNameSlug/:productId", "/product/:productId"]}>
               <ProductDetailPage />
             </Route>
-            <Route exact path="/cart" component={ShoppingCartPage} />
             <Route exact path="/workintech-login" render={({ location }) => {
               const from = location.state?.from;
               return <Redirect to={['/checkout', '/orders', '/profile'].includes(from?.pathname) ? from : '/checkout'} />;
             }} />
-            <Route exact path={["/checkout", "/orders"]} render={({ location, match }) => {
+            <Route exact path={["/cart", "/checkout", "/orders"]} render={({ location, match }) => {
               if (checkingAccount) return <p role="status" className="p-8">Checking your session…</p>;
               if (!accountUser.email) return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
+              if (match.path === '/cart') return <ShoppingCartPage />;
               return (
                 <Suspense fallback={<p role="status" className="p-8">Loading…</p>}>
                   {match.path === '/orders' ? <PreviousOrdersPage key={accountUser.id} /> : <CheckoutPage key={accountUser.id} />}

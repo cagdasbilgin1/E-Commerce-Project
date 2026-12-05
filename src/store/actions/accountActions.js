@@ -1,5 +1,5 @@
 import { accountApi, accountToken, setAccountToken } from '../../api/accountApi';
-import { setAddress, setPayment } from './shoppingCartActions';
+import { resetCart } from './shoppingCartActions';
 
 export const SET_ACCOUNT_USER = 'SET_ACCOUNT_USER';
 
@@ -25,16 +25,19 @@ export const verifyAccount = signal => async dispatch => {
   }
 };
 
+function endSession(dispatch, keepItems) {
+  setAccountToken(null);
+  dispatch(resetCart({ keepItems }));
+  dispatch({ type: SET_ACCOUNT_USER, payload: {} });
+}
+
 export const expireAccount = error => dispatch => {
   if (error && error.config?.headers?.get('Authorization') !== `Bearer ${accountToken()}`) return;
-  setAccountToken(null);
-  dispatch(setAddress({}));
-  dispatch(setPayment({}));
-  dispatch({ type: SET_ACCOUNT_USER, payload: {} });
+  endSession(dispatch, true);
 };
 
 export const logoutAccount = () => dispatch => {
   const token = accountToken();
-  dispatch(expireAccount());
+  endSession(dispatch, false);
   if (token) accountApi.post('/logout', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
 };

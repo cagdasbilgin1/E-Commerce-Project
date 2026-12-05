@@ -6,6 +6,7 @@ export const DECREASE_CART_COUNT = 'DECREASE_CART_COUNT';
 export const TOGGLE_CART_ITEM = 'TOGGLE_CART_ITEM';
 export const REMOVE_CART_ITEM = 'REMOVE_CART_ITEM';
 export const SET_CART = 'SET_CART';
+export const RESET_CART = 'RESET_CART';
 export const SET_PAYMENT = 'SET_PAYMENT';
 export const SET_ADDRESS = 'SET_ADDRESS';
 
@@ -14,5 +15,6 @@ export const decreaseCartCount = (id) => ({ type: DECREASE_CART_COUNT, payload: 
 export const toggleCartItem = (id) => ({ type: TOGGLE_CART_ITEM, payload: id });
 export const removeCartItem = (id) => ({ type: REMOVE_CART_ITEM, payload: id });
 export const setCart = (cart) => ({ type: SET_CART, payload: cart });
+export const resetCart = ({ keepItems = false } = {}) => ({ type: RESET_CART, keepItems });
 export const setPayment = (payment) => ({ type: SET_PAYMENT, payload: payment });
 export const setAddress = (address) => ({ type: SET_ADDRESS, payload: address });

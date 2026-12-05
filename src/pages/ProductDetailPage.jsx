@@ -26,6 +26,11 @@ const ProductDetailPage = () => {
     else history.replace('/shop');
   };
 
+  const addAndOpenCart = () => {
+    dispatch(addToCart(product));
+    history.push('/cart');
+  };
+
   return (
     <div className="w-full flex flex-col bg-[#FAFAFA]">
       <nav aria-label="Breadcrumb" className="w-full py-10 px-6 md:px-12 max-w-[1440px] mx-auto flex items-center gap-4 text-sm font-bold text-[#252B42]">
@@ -56,7 +61,7 @@ const ProductDetailPage = () => {
               <p className="text-sm mb-4">Stock: {product.stock} · Rating: {product.rating} · Sold: {product.sell_count}</p>
               <button
                 type="button"
-                onClick={() => dispatch(addToCart(product))}
+                onClick={addAndOpenCart}
                 className="bg-[#23A6F0] text-white px-6 py-3 font-bold rounded hover:bg-blue-500 transition"
               >
                 Add to Cart

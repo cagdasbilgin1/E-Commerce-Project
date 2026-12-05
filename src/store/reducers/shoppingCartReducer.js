@@ -1,4 +1,4 @@
-import { ORDER_STARTED, ORDER_FAILED, ORDER_COMPLETED, ADD_TO_CART, DECREASE_CART_COUNT, TOGGLE_CART_ITEM, REMOVE_CART_ITEM, SET_CART, SET_PAYMENT, SET_ADDRESS } from '../actions/shoppingCartActions.js';
+import { ORDER_STARTED, ORDER_FAILED, ORDER_COMPLETED, ADD_TO_CART, DECREASE_CART_COUNT, TOGGLE_CART_ITEM, REMOVE_CART_ITEM, SET_CART, RESET_CART, SET_PAYMENT, SET_ADDRESS } from '../actions/shoppingCartActions.js';
 
 const initialState = {
   submittingOrder: false,
@@ -48,6 +48,8 @@ const shoppingCartReducer = (state = initialState, action) => {
     }
     case SET_CART:
       return { ...state, cart: action.payload };
+    case RESET_CART:
+      return action.keepItems ? { ...initialState, cart: state.cart } : initialState;
     case SET_PAYMENT:
       return { ...state, payment: action.payload };
     case SET_ADDRESS:

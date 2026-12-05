@@ -4,17 +4,22 @@ import { useSelector } from 'react-redux';
 
 const CartDropdown = () => {
   const cart = useSelector(state => state.shoppingCart.cart);
+  const signedIn = useSelector(state => Boolean(state.client.accountUser.email));
   const itemCount = cart.reduce((total, item) => total + item.count, 0);
+  const label = `Shopping cart, ${itemCount} items`;
+  const triggerClass = 'flex cursor-pointer list-none items-center gap-1 text-sm [&::-webkit-details-marker]:hidden';
+  const indicator = <>
+    <ShoppingCart aria-hidden="true" className="h-6 w-6 md:h-4 md:w-4" />
+    <span aria-live="polite">{itemCount}</span>
+  </>;
+
+  if (!signedIn) {
+    return <Link to="/cart" aria-label={label} className={triggerClass}>{indicator}</Link>;
+  }
 
   return (
     <details className="relative">
-      <summary
-        aria-label={`Shopping cart, ${itemCount} items`}
-        className="flex cursor-pointer list-none items-center gap-1 text-sm [&::-webkit-details-marker]:hidden"
-      >
-        <ShoppingCart aria-hidden="true" className="h-6 w-6 md:h-4 md:w-4" />
-        <span aria-live="polite">{itemCount}</span>
-      </summary>
+      <summary aria-label={label} className={triggerClass}>{indicator}</summary>
       <div className="absolute right-0 z-50 mt-3 w-64 max-w-[calc(100vw-4rem)] rounded border border-gray-200 bg-white p-4 text-sm text-[#252B42] shadow-lg sm:w-72">
         <h2 className="mb-2 font-bold">Shopping cart</h2>
         {cart.length === 0 ? (
